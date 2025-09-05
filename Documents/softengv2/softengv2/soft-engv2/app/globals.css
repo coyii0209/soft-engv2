@@ -1,0 +1,43 @@
+:root {
+  --background: #1a1a2e; /* Dark blue-purple for futuristic feel */
+  --foreground: #e0e0e0; /* Light grey for text */
+  --accent-color: #00bcd4; /* Cyan accent color */
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0d0d1a; /* Even darker for dark mode */
+    --foreground: #f0f0f0; /* Slightly lighter text for dark mode */
+    --accent-color: #00e5ff; /* Brighter cyan accent for dark mode */
+  }
+}
+
+html,
+body {
+  max-width: 100vw;
+  overflow-x: hidden;
+}
+
+body {
+  font-family: 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; /* Modern font stack */
+  line-height: 1.7;
+  color: var(--foreground);
+  background-color: var(--background);
+}
+
+* {
+  box-sizing: border-box;
+  padding: 0;
+  margin: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  html {
+    color-scheme: dark;
+  }
+}
