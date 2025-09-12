@@ -5,6 +5,26 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SwiftBite Food Delivery Landing Page</title>
     <link rel="stylesheet" href="style.css">
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore-compat.js"></script>
+    <script>
+        // Your web app's Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyDs1uz_93tgOtQ-KuFY7RgYVjb_Qg2TQWk",
+            authDomain: "soft-eng-2adc3.firebaseapp.com",
+            projectId: "soft-eng-2adc3",
+            storageBucket: "soft-eng-2adc3.firebasestorage.app",
+            messagingSenderId: "753681428071",
+            appId: "1:753681428071:web:a097c5570abf0a7358aec2"
+};
+
+        // Initialize Firebase
+        const app = firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+    </script>
 </head>
 <body>
     <header>
@@ -100,5 +120,30 @@
     </footer>
 
     <script src="script.js"></script>
+    
+    <!-- Login/Sign Up Modal -->
+    <div id="authModal" class="modal">
+        <div class="modal-content">
+            <span class="close-button">&times;</span>
+            <div id="loginForm">
+                <h2>Login</h2>
+                <input type="email" id="loginEmail" placeholder="Email">
+                <input type="password" id="loginPassword" placeholder="Password">
+                <button id="loginButton" class="btn-primary">Login</button>
+                <p>Don't have an account? <a href="#" id="showSignUp">Sign Up</a></p>
+            </div>
+            <div id="signUpForm" style="display:none;">
+                <h2>Sign Up</h2>
+                <input type="email" id="signUpEmail" placeholder="Email">
+                <input type="password" id="signUpPassword" placeholder="Password">
+                <button id="signUpButton" class="btn-primary">Sign Up</button>
+                <p>Already have an account? <a href="#" id="showLogin">Login</a></p>
+            </div>
+        </div>
+    </div>
+    <!-- Logout Button -->
+    <div class="auth-buttons">
+        <button id="logoutButton" class="btn-secondary" style="display:none;">Logout</button>
+    </div>
 </body>
 </html>
