@@ -4,7 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SwiftBite Food Delivery Landing Page</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="customer.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 
     <!-- Firebase SDK -->
     <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
@@ -24,22 +25,39 @@
         const auth = firebase.auth();
         const db = firebase.firestore();
     </script>
+
+    <style>
+        .restaurant-item {
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .restaurant-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 15px rgba(0,0,0,0.15);
+        }
+    </style>
 </head>
 <body>
     <header>
         <nav>
             <div class="logo">
-                <h1>SwiftBite</h1>
+                <h1><a href="about-contact.html">SwiftBite</a></h1>
             </div>
-            <ul class="nav-links">
-                <li><a href="#home">Home</a></li>
-                <li><a href="#menu">Menu</a></li>
-                <li><a href="#featured-dishes">Featured</a></li>
-                <li><a href="#about">About Us</a></li>
-                <li><a href="#contact">Contact</a></li>
-            </ul>
-            <div class="auth-buttons">
-                <a href="login.html" class="btn-primary">Login</a>
+
+            <!-- Icon navigation -->
+            <div class="icon-nav">
+                <a href="customer-dashboard.html" class="icon-link">
+                    <i class="fas fa-home"></i><span>Home</span>
+                </a>
+                <a href="cart.html" class="icon-link">
+                    <i class="fas fa-shopping-cart"></i><span>Cart</span>
+                </a>
+                <a href="orders.html" class="icon-link">
+                    <i class="fas fa-receipt"></i><span>Orders</span>
+                </a>
+                <a href="customer-profile.html" class="icon-link">
+                    <i class="fas fa-user-circle"></i><span>Profile</span>
+                </a>
             </div>
         </nav>
     </header>
@@ -49,71 +67,137 @@
             <div class="hero-content">
                 <h2>Delicious Food, Delivered Fast!</h2>
                 <p>Order your favorite meals from the best restaurants near you.</p>
-                <button class="btn-primary" onclick="window.location.href='login.html'">Order Now</button>
+                <button class="btn-primary" onclick="window.location.href='cart.html'">Order Now</button>
             </div>
         </section>
 
+        <!-- 🍔 TOP RESTAURANTS -->
         <section id="menu" class="restaurants">
             <h3>Top Restaurants Near You</h3>
             <div class="restaurants-grid">
-                <div class="restaurant-item">
-                    <img src="img/jollibee.jpg" alt="Restaurant 1">
+
+                <div class="restaurant-item" onclick="window.location.href='menu-jollibee.html'">
+                    <img src="img/jollibee.png" alt="Jollibee">
                     <h4>Jollibee</h4>
                     <p>Famous for Chickenjoy and sweet-style spaghetti.</p>
                 </div>
-                <div class="restaurant-item">
-                    <img src="img/mcdo.png" alt="Restaurant 2">
-                    <h4>Mcdonald's</h4>
+
+                <div class="restaurant-item" onclick="window.location.href='menu-mcdonalds.html'">
+                    <img src="img/mcdo.png" alt="McDonald's">
+                    <h4>McDonald's</h4>
                     <p>Home of the Big Mac and world-famous fries.</p>
                 </div>
-                <div class="restaurant-item">
-                    <img src="img/kfc.png" alt="Restaurant 3">
+
+                <div class="restaurant-item" onclick="window.location.href='menu-kfc.html'">
+                    <img src="img/kfc.png" alt="KFC">
                     <h4>KFC</h4>
                     <p>Famous crispy chicken with secret spices.</p>
                 </div>
-                <div class="restaurant-item">
-                    <img src="img/pizzahut.png" alt="Restaurant 4">
+
+                <div class="restaurant-item" onclick="window.location.href='menu-pizzahut.html'">
+                    <img src="img/pizzahut.png" alt="Pizza Hut">
                     <h4>Pizza Hut</h4>
                     <p>Well-known for tasty pizzas and sides.</p>
                 </div>
             </div>
         </section>
 
+        <!-- ⭐ FEATURED DISHES -->
         <section id="featured-dishes" class="featured-dishes">
             <h3>Our Featured Dishes</h3>
             <div class="dishes-grid">
-                <div class="dish-item">
-                    <img src="img/featured1.png" alt="Healthy Salad">
+
+                <div class="dish-item" onclick="goToProduct('Fried Chicken', 120, 'Jollibee', 'img/featured1.png', 'img/jollibee.jpg')">
+                    <img src="img/featured1.png" alt="Fried Chicken">
                     <h4>Fried Chicken</h4>
-                    <p>Succulent chicken fried to golden perfection.</p>
+                    <p class="price">₱120.00</p>
+                    <div class="restaurant-info">
+                        <img src="img/jollibee.png" alt="Jollibee" class="restaurant-logo">
+                        <span>Jollibee</span>
+                    </div>
                 </div>
-                <div class="dish-item">
-                    <img src="img/featured2.png" alt="Pasta Carbonara">
+
+                <div class="dish-item" onclick="goToProduct('French Fries', 80, 'McDonald\'s', 'img/featured2.png', 'img/mcdo.png')">
+                    <img src="img/featured2.png" alt="French Fries">
                     <h4>French Fries</h4>
-                    <p>Crispy, golden fries with irresistible flavor.</p>
+                    <p class="price">₱80.00</p>
+                    <div class="restaurant-info">
+                        <img src="img/mcdo.png" alt="McDonald's" class="restaurant-logo">
+                        <span>McDonald's</span>
+                    </div>
                 </div>
-                <div class="dish-item">
-                    <img src="img/featured3.png" alt="Sushi Rolls">
+
+                <div class="dish-item" onclick="goToProduct('Pizza', 250, 'Pizza Hut', 'img/featured3.png', 'img/pizzahut.png')">
+                    <img src="img/featured3.png" alt="Pizza">
                     <h4>Pizza</h4>
-                    <p>A cheesy delight topped with savory goodness.</p>
+                    <p class="price">₱250.00</p>
+                    <div class="restaurant-info">
+                        <img src="img/pizzahut.png" alt="Pizza Hut" class="restaurant-logo">
+                        <span>Pizza Hut</span>
+                    </div>
                 </div>
+
+                <div class="dish-item" onclick="goToProduct('Burger', 150, 'McDonald\'s', 'img/featured4.png', 'img/mcdo.png')">
+                    <img src="img/featured4.png" alt="Burger">
+                    <h4>Burger</h4>
+                    <p class="price">₱150.00</p>
+                    <div class="restaurant-info">
+                        <img src="img/mcdo.png" alt="McDonald's" class="restaurant-logo">
+                        <span>McDonald's</span>
+                    </div>
+                </div>
+
+                <div class="dish-item" onclick="goToProduct('Spaghetti', 130, 'Jollibee', 'img/featured5.png', 'img/jollibee.jpg')">
+                    <img src="img/featured5.png" alt="Spaghetti">
+                    <h4>Spaghetti</h4>
+                    <p class="price">₱130.00</p>
+                    <div class="restaurant-info">
+                        <img src="img/jollibee.png" alt="Jollibee" class="restaurant-logo">
+                        <span>Jollibee</span>
+                    </div>
+                </div>
+
+                <div class="dish-item" onclick="goToProduct('Ice Cream', 70, 'KFC', 'img/featured6.png', 'img/kfc.png')">
+                    <img src="img/featured6.png" alt="Ice Cream">
+                    <h4>Ice Cream</h4>
+                    <p class="price">₱70.00</p>
+                    <div class="restaurant-info">
+                        <img src="img/kfc.png" alt="KFC" class="restaurant-logo">
+                        <span>KFC</span>
+                    </div>
+                </div>
+
+                <div class="dish-item" onclick="goToProduct('McFloat', 59, 'McDonald\'s', 'img/featured7.png', 'img/mcdo.png')">
+                    <img src="img/featured7.png" alt="McFloat">
+                    <h4>McFloat</h4>
+                    <p class="price">₱59.00</p>
+                    <div class="restaurant-info">
+                        <img src="img/mcdo.png" alt="McDonald's" class="restaurant-logo">
+                        <span>McDonald's</span>
+                    </div>
+                </div>
+
+                <div class="dish-item" onclick="goToProduct('Regular Shots', 100, 'KFC', 'img/featured8.png', 'img/kfc.png')">
+                    <img src="img/featured8.png" alt="Regular Shots">
+                    <h4>Regular Shots</h4>
+                    <p class="price">₱100.00</p>
+                    <div class="restaurant-info">
+                        <img src="img/kfc.png" alt="KFC" class="restaurant-logo">
+                        <span>KFC</span>
+                    </div>
+                </div>
+
+                <div class="dish-item" onclick="goToProduct('Baked Lasagna', 250, 'Pizza Hut', 'img/featured9.png', 'img/pizzahut.png')">
+                    <img src="img/featured9.png" alt="Baked Lasagna">
+                    <h4>Baked Lasagna</h4>
+                    <p class="price">₱250.00</p>
+                    <div class="restaurant-info">
+                        <img src="img/pizzahut.png" alt="Pizza Hut" class="restaurant-logo">
+                        <span>Pizza Hut</span>
+                    </div>
+                </div>
+
             </div>
-        </section>
-
-        <section id="about" class="about-us">
-            <h3>About Us</h3>
-            <p>SwiftBite is dedicated to bringing you the best food delivery experience. We partner with local restaurants to deliver fresh and delicious meals right to your doorstep.</p>
-        </section>
-
-        <section id="contact" class="contact-us">
-            <h3>Contact Us</h3>
-            <p>Have questions or feedback? Reach out to us!</p>
-            <form>
-                <input type="text" placeholder="Your Name">
-                <input type="email" placeholder="Your Email">
-                <textarea placeholder="Your Message"></textarea>
-                <button type="submit" class="btn-primary">Send Message</button>
-            </form>
         </section>
     </main>
 
@@ -121,11 +205,52 @@
         <p>&copy; 2025 SwiftBite. All rights reserved.</p>
     </footer>
 
-    <!-- Logout Button -->
-    <div class="auth-buttons">
-        <button id="logoutButton" class="btn-secondary" style="display:none;">Logout</button>
-    </div>
+    <!-- Script -->
+    <script>
+  function goToProduct(name, price, restaurant, image, logo) {
+    const params = new URLSearchParams({
+      name: name,
+      price: price,
+      restaurant: restaurant,
+      image: image,
+      logo: logo
+    });
+    window.location.href = "product.html?" + params.toString();
+  }
 
-    <script src="script.js"></script>
+  // Updated logout function with confirmation and back button prevention
+  function logout() {
+    if (confirm('Are you sure you want to log out?')) {
+      auth.signOut().then(() => {
+        // Redirect to login page
+        location.href = 'login.html';
+
+        // Clear history so back button does not go back to protected page
+        history.pushState(null, '', location.href);
+        window.onpopstate = function () {
+          history.go(1);
+        };
+      });
+    }
+  }
+
+  auth.onAuthStateChanged(user => {
+    console.log('Customer auth state:', user && user.uid);
+    if (!user) {
+      // If not logged in, redirect to login page immediately
+      location.href = 'login.html';
+
+      // Also prevent going back to this page with browser back button
+      history.pushState(null, '', location.href);
+      window.onpopstate = function () {
+        history.go(1);
+      };
+    } else {
+      // Load your customer data/orders here
+      // e.g., loadCustomerData(user.uid);
+    }
+  });
+</script>
+
 </body>
 </html>

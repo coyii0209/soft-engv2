@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="customer.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <title>My Profile</title>
+  <style>
+    /* Profile */
+    .profile-container {
+      max-width: 800px;
+      margin: 30px auto;
+      background: #fff;
+      padding: 25px;
+      border-radius: 10px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+      display: none;
+    }
+    .profile-container h2 {
+      margin-bottom: 20px;
+      font-size: 22px;
+      color: #333;
+      border-bottom: 1px solid #eee;
+      padding-bottom: 10px;
+    }
+
+    /* Input fields */
+    .input-wrapper {
+      position: relative;
+      margin-bottom: 16px;
+    }
+    .input-wrapper label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: 600;
+      color: #444;  
+	  font-size: 15px;
+    }
+    input {
+      width: 775px;
+      height: 30px;
+      padding: 8px 12px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      font-size: 14px;
+    }
+    input.editable {
+      border: 2px solid #2c7a7b;
+      background: #f0fdf4;
+    }
+    .edit-icon {
+      position: absolute;
+      right: 12px;
+      top: 65%;
+      transform: translateY(-50%);
+      cursor: pointer;
+      color: #666;
+    }
+    .edit-icon:hover {
+      color: #2c7a7b;
+    }
+
+    /* Buttons */
+    button {
+      width: 100%;
+      margin: 10px 0;
+      padding: 12px;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    button[type="submit"] {
+      background: #2f6f61;
+      color: white;
+    }
+    button[type="submit"]:hover {
+      background: #25584d;
+    }
+    #logoutBtn {
+      background: #e74c3c;
+      color: #fff;
+    }
+    #logoutBtn:hover {
+      background: #c0392b;
+    }
+
+    #map {
+      height: 300px;
+      margin-top: 12px;
+      border-radius: 8px;
+    }
+    #loader {
+      text-align: center;
+      margin-top: 100px;
+      font-size: 18px;
+    }
+
+    /* --- Popup Styles --- */
+    .popup-overlay {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.4);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+    .popup {
+      background: #fff;
+      padding: 20px;
+      border-radius: 10px;
+      text-align: center;
+      max-width: 350px;
+      box-shadow: 0 0 15px rgba(0,0,0,0.2);
+      animation: fadeIn 0.3s ease-in-out;
+    }
+    .popup h3 { margin-top: 0; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.9); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .logout-popup {
+      max-width: 350px;
+    }
+    .popup-actions {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 15px;
+    }
+    .yes-btn {
+      background: #e74c3c;
+      color: #fff;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 15px;
+    }
+    .yes-btn:hover { background: #c0392b; }
+    .cancel-btn {
+      background: #6c757d;
+      color: #fff;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 15px;
+    }
+    .cancel-btn:hover { background: #5a6268; }
+
+    /* Popup OK button */
+    #popupOverlay .popup button {
+      background: #2f6f61;   /* box/button color */
+      color: #fff;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 15px;
+      transition: background 0.3s ease;
+    }
+    #popupOverlay .popup button:hover {
+      background: #25584d;   /* darker shade on hover */
+    }
+</style>
+
+</head>
+<body>
+  
+<!-- Navbar -->
+<header>
+  <nav>
+    <div class="logo">
+      <h1><a href="about-contact.html">SwiftBite</a></h1>
+    </div>
+    <div class="icon-nav">
+      <a href="customer-dashboard.html" class="icon-link">
+        <i class="fas fa-home"></i>
+        <span>Home</span>
+      </a>
+      <a href="cart.html" class="icon-link">
+        <i class="fas fa-shopping-cart"></i>
+        <span>Cart</span>
+      </a>
+      <a href="orders.html" class="icon-link">
+        <i class="fas fa-receipt"></i>
+        <span>Orders</span>
+      </a>
+      <a href="customer-profile.html" class="icon-link">
+        <i class="fas fa-user-circle"></i>
+        <span>Profile</span>
+      </a>
+    </div>
+  </nav>
+</header>
+
+<div id="loader">Loading profile...</div>
+
+<div class="profile-container" id="profileContainer">
+  <h2>My Profile</h2>
+  <form id="profileForm">
+    <div class="input-wrapper">
+      <label for="name">Name</label>
+      <input type="text" id="name" placeholder="Full Name" readonly>
+      <i class="fas fa-pen edit-icon" onclick="enableEdit('name')"></i>
+    </div>
+
+    <div class="input-wrapper">
+      <label for="email">Email</label>
+      <input type="email" id="email" placeholder="Email" readonly>
+    </div>
+
+    <div class="input-wrapper">
+      <label for="contact">Contact Number</label>
+      <input type="text" id="contact" placeholder="Contact Number" readonly>
+      <i class="fas fa-pen edit-icon" onclick="enableEdit('contact')"></i>
+    </div>
+
+    <div class="input-wrapper">
+      <label for="address">Address</label>
+      <input type="text" id="address" placeholder="Address" readonly>
+      <i class="fas fa-pen edit-icon" onclick="enableEdit('address')"></i>
+    </div>
+
+    <div id="map"></div>
+    <button type="submit">Save Profile</button>
+    <button type="button" id="logoutBtn">Logout</button>
+  </form>
+</div>
+
+<!-- Popup (for success/error messages) -->
+<div class="popup-overlay" id="popupOverlay">
+  <div class="popup" id="popupBox">
+    <h3 id="popupTitle"></h3>
+    <p id="popupMessage"></p>
+    <button onclick="closePopup()">OK</button>
+  </div>
+</div>
+
+<!-- Logout Confirmation Popup -->
+<div class="popup-overlay" id="logoutModal">
+  <div class="popup logout-popup">
+    <h3>Are you sure you want to logout?</h3>
+    <div class="popup-actions">
+      <button id="confirmLogout" class="yes-btn">Yes</button>
+      <button id="cancelLogout" class="cancel-btn">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Firebase -->
+<script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore-compat.js"></script>
+
+<!-- Google Maps -->
+<script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyDs1uz_93tgOtQ-KuFY7RgYVjb_Qg2TQWk"></script>
+
+<script>
+  const firebaseConfig = {
+    apiKey: "AIzaSyDs1uz_93tgOtQ-KuFY7RgYVjb_Qg2TQWk",
+    authDomain: "soft-eng-2adc3.firebaseapp.com",
+    projectId: "soft-eng-2adc3",
+    storageBucket: "soft-eng-2adc3.firebasestorage.app",
+    messagingSenderId: "753681428071",
+    appId: "1:753681428071:web:a097c5570abf0a7358aec2"
+  };
+
+  if (!firebase.apps.length) {
+    firebase.initializeApp(firebaseConfig);
+  }
+
+  const auth = firebase.auth();
+  const db = firebase.firestore();
+  let marker, map, currentUser;
+
+  auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
+
+  auth.onAuthStateChanged(async (user) => {
+    if (!user) {
+      window.location.href = "login.html";
+      return;
+    }
+
+    currentUser = user;
+    document.getElementById("email").value = user.email;
+
+    try {
+      const doc = await db.collection("users").doc(user.uid).get();
+      if (doc.exists) {
+        const data = doc.data();
+        document.getElementById("name").value = data.name || "";
+        document.getElementById("contact").value = data.contact || "";
+        document.getElementById("address").value = data.address || "";
+        initMap(data.location?.lat, data.location?.lng);
+      } else {
+        initMap();
+      }
+    } catch (err) {
+      console.error("Firestore error:", err);
+      initMap();
+    }
+
+    document.getElementById("loader").style.display = "none";
+    document.getElementById("profileContainer").style.display = "block";
+  });
+
+  function initMap(lat = 14.5995, lng = 120.9842) {
+    map = new google.maps.Map(document.getElementById("map"), {
+      center: { lat, lng },
+      zoom: 14
+    });
+    marker = new google.maps.Marker({
+      position: { lat, lng },
+      map,
+      draggable: true
+    });
+  }
+
+  function enableEdit(id) {
+    const input = document.getElementById(id);
+    input.removeAttribute("readonly");
+    input.classList.add("editable");
+    input.focus();
+  }
+
+  document.getElementById("profileForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    if (!currentUser) {
+      alert("Error: No user logged in.");
+      return;
+    }
+
+    const name = document.getElementById("name").value.trim();
+    const email = document.getElementById("email").value.trim();
+    const contact = document.getElementById("contact").value.trim();
+    const address = document.getElementById("address").value.trim();
+    const pos = marker ? marker.getPosition() : null;
+
+    try {
+      await db.collection("users").doc(currentUser.uid).set({
+        name,
+        email,
+        contact,
+        address,
+        location: pos ? { lat: pos.lat(), lng: pos.lng() } : null
+      }, { merge: true });
+
+      ["name","contact","address"].forEach(id=>{
+        const input = document.getElementById(id);
+        input.setAttribute("readonly", true);
+        input.classList.remove("editable");
+      });
+
+      showPopup("Success", "✅ Profile updated successfully!", "success");
+    } catch (err) {
+      console.error("❌ Firestore save error:", err);
+      showPopup("Error", "Error saving profile: " + err.message, "error");
+    }
+  });
+
+  window.onload = function () {
+    const logoutBtn = document.getElementById("logoutBtn");
+    const logoutModal = document.getElementById("logoutModal");
+    const confirmLogout = document.getElementById("confirmLogout");
+    const cancelLogout = document.getElementById("cancelLogout");
+
+    logoutBtn.addEventListener("click", () => {
+      logoutModal.style.display = "flex";
+    });
+    cancelLogout.addEventListener("click", () => {
+      logoutModal.style.display = "none";
+    });
+    confirmLogout.addEventListener("click", async () => {
+      try {
+        await auth.signOut();
+        window.location.href = "login.html";
+      } catch (err) {
+        showPopup("Error", "Error logging out: " + err.message, "error");
+      }
+    });
+  };
+
+  function showPopup(title, message, type) {
+    document.getElementById("popupTitle").textContent = title;
+    document.getElementById("popupMessage").textContent = message;
+    const popupBox = document.getElementById("popupBox");
+    popupBox.className = "popup " + type;
+    document.getElementById("popupOverlay").style.display = "flex";
+  }
+  function closePopup() {
+    document.getElementById("popupOverlay").style.display = "none";
+  }
+</script>
+
+</body>
+</html>

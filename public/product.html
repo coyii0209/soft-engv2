@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Product Detail - SwiftBite</title>
+  <link rel="stylesheet" href="customer.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore-compat.js"></script>
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyDs1uz_93tgOtQ-KuFY7RgYVjb_Qg2TQWk",
+      authDomain: "soft-eng-2adc3.firebaseapp.com",
+      projectId: "soft-eng-2adc3",
+      storageBucket: "soft-eng-2adc3.firebasestorage.app",
+      messagingSenderId: "753681428071",
+      appId: "1:753681428071:web:a097c5570abf0a7358aec2"
+    };
+
+    const app = firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+  </script>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f9f9f9;
+      margin: 0;
+    }
+
+    /* Product container */
+    .product-container {
+      position: relative;
+      max-width: 450px;
+      margin: 30px auto;
+      background: #fff;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+      text-align: center;
+    }
+
+    /* Product image square */
+    .product-container img {
+      height: 250px;
+      width: 300px;
+      max-width: 350px;
+      aspect-ratio: 1/1;
+      object-fit: cover;
+      border-radius: 10px;
+      margin-bottom: 15px;
+    }
+
+    /* Product name & price */
+    #productName {
+      font-size: 22px;
+      font-weight: bold;
+      margin: 10px 0 5px;
+    }
+
+    #productPrice {
+      font-size: 18px;
+      color: #333;
+      margin-bottom: 15px;
+    }
+
+    /* Restaurant info */
+    .restaurant-info {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .restaurant-info img {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+    }
+
+    .restaurant-name {
+      font-size: 16px;
+      font-weight: 500;
+    }
+
+    /* Buttons */
+    .btn-primary {
+      background: #2f6f61;
+      color: #fff;
+      border: none;
+      padding: 12px;
+      width: 100%;
+      border-radius: 6px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    .btn-primary:hover {
+     background: #25584d;
+    }
+
+    .btn-back {
+      position: absolute;
+      top: 15px;
+      left: 15px;
+      background: none;
+      border: none;
+      font-size: 15px;
+      cursor: pointer;
+      color: #2f6f61;
+    }
+
+    .btn-back:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <!-- Header/Nav -->
+  <header>
+    <nav>
+      <div class="logo">
+        <h1><a href="about-contact.html">SwiftBite</a></h1>
+      </div>
+
+      <div class="icon-nav">
+        <a href="customer-dashboard.html" class="icon-link">
+          <i class="fas fa-home"></i><span>Home</span>
+        </a>
+        <a href="cart.html" class="icon-link">
+          <i class="fas fa-shopping-cart"></i><span>Cart</span>
+        </a>
+        <a href="orders.html" class="icon-link">
+          <i class="fas fa-receipt"></i><span>Orders</span>
+        </a>
+        <a href="customer-profile.html" class="icon-link">
+          <i class="fas fa-user-circle"></i><span>Profile</span>
+        </a>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Product Detail -->
+  <main>
+    <div class="product-container">
+      <!-- Back button inside container -->
+      <button onclick="goBack()" class="btn-back">◄ Back</button>
+
+      <img id="productImage" alt="Product">
+      <h2 id="productName"></h2>
+      <p id="productPrice"></p>
+
+      <div class="restaurant-info">
+        <img id="restaurantLogo" alt="Restaurant Logo">
+        <span class="restaurant-name" id="productRestaurant"></span>
+      </div>
+
+      <div class="product-actions">
+        <button id="addToCartBtn" class="btn-primary">Add to Cart</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <p>&copy; 2025 SwiftBite. All rights reserved.</p>
+  </footer>
+
+  <!-- Logout -->
+  <div class="auth-buttons">
+    <button id="logoutButton" class="btn-secondary" style="display:none;">Logout</button>
+  </div>
+
+  <!-- Script -->
+  <script>
+    // Extract query params
+    const urlParams = new URLSearchParams(window.location.search);
+    const name = urlParams.get("name");
+    const price = urlParams.get("price");
+    const restaurant = urlParams.get("restaurant");
+    const image = urlParams.get("image");
+    const logo = urlParams.get("logo"); // new param for logo
+
+    // Fill UI
+    document.getElementById("productName").textContent = name;
+    document.getElementById("productPrice").textContent = `₱${price}.00`;
+    document.getElementById("productRestaurant").textContent = restaurant;
+    document.getElementById("productImage").src = image;
+    if (logo) document.getElementById("restaurantLogo").src = logo;
+
+    document.getElementById("addToCartBtn").addEventListener("click", async () => {
+  const user = firebase.auth().currentUser;
+
+  if (!user) {
+    alert("Please log in first!");
+    return;
+  }
+
+  console.log("User ID:", user.uid);
+  console.log("Product Name:", name);
+  console.log("Product Price:", price);
+  console.log("Restaurant:", restaurant);
+  console.log("Logo:", logo);
+
+  try {
+    const docRef = await db.collection("cart").add({
+      userId: user.uid,
+      name: name || "Unnamed Product",
+      price: parseFloat(price) || 0,
+      restaurant: restaurant || "Unknown Restaurant",
+      logo: logo || "",
+      quantity: 1,
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+
+    console.log("Document written with ID: ", docRef.id);
+    alert(`${name} added to cart!`);
+  } catch (err) {
+    console.error("Firebase Error:", err.message, err);
+    alert("Something went wrong, please try again.\n\n" + err.message);
+  }
+});
+
+
+
+    // Back button
+    function goBack() {
+      if (document.referrer) {
+        window.history.back();
+      } else {
+        window.location.href = "customer-dashboard.html";
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Your Cart - SwiftBite</title>
+  <link rel="stylesheet" href="customer.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore-compat.js"></script>
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyDs1uz_93tgOtQ-KuFY7RgYVjb_Qg2TQWk",
+      authDomain: "soft-eng-2adc3.firebaseapp.com",
+      projectId: "soft-eng-2adc3",
+      storageBucket: "soft-eng-2adc3.firebasestorage.app",
+      messagingSenderId: "753681428071",
+      appId: "1:753681428071:web:a097c5570abf0a7358aec2"
+    };
+
+    const app = firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+  </script>
+
+  <style>
+    #cartContainer {
+      max-width: 800px;
+      margin: 30px auto;
+      padding: 20px;
+      background-color: #fff;
+      border-radius: 10px;
+    }
+
+    .cart-item {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      margin-bottom: 25px;
+      border-bottom: 1px solid #eee;
+      padding-bottom: 15px;
+      position: relative;
+    }
+
+    .cart-item img {
+      width: 80px;
+      height: 80px;
+      object-fit: cover;
+      border-radius: 10px;
+    }
+
+    .cart-item-details {
+      flex: 1;
+      padding-right: 110px;
+    }
+
+    .cart-item-details h3 {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    .cart-item-details p {
+      margin: 4px 0;
+    }
+	
+	.restaurant-name {
+	  font-weight: 600;
+	}
+
+	.item-price {
+	  color: #e63946;
+	  font-weight: bold;
+	}
+
+    .quantity-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .quantity-controls button {
+      background-color: #176d4a;
+      color: white;
+      border: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 5px;
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    .quantity-controls span {
+      font-size: 16px;
+      min-width: 20px;
+      text-align: center;
+    }
+
+    .item-checkbox {
+      transform: scale(1.3);
+      cursor: pointer;
+    }
+
+    .delete-btn {
+      position: absolute;
+      right: 12px;
+      top: 12px;
+      background-color: #e74c3c;
+      color: white;
+      border: none;
+      padding: 8px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .delete-btn:hover { background-color: #c2352a; }
+
+    .cart-summary {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 20px;
+      padding-top: 15px;
+      border-top: 1px solid #eee;
+    }
+
+    #totalPrice {
+      font-size: 18px;
+      font-weight: bold;
+	  color: #e63946;
+    }
+
+    .checkout-btn {
+      background-color: #2f6f61;
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 6px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .checkout-btn:hover { 
+      background-color: #25584d; 
+    }
+
+    /* 🔔 Toast notification */
+    #toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      min-width: 200px;
+      padding: 14px 18px;
+      border-radius: 6px;
+      color: #fff;
+      font-size: 15px;
+      display: none;
+      z-index: 9999;
+      box-shadow: 0px 3px 8px rgba(0,0,0,0.2);
+      animation: fadein 0.3s, fadeout 0.3s ease-out;
+    }
+
+    #toast.success { background: #2ecc71; }
+    #toast.error { background: #e74c3c; }
+    #toast.info { background: #3498db; }
+
+    @keyframes fadein {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeout {
+      from { opacity: 1; }
+      to { opacity: 0; }
+    }
+
+    /* 🪟 Popup Modal */
+    #popupOverlay {
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.5);
+      align-items: center;
+      justify-content: center;
+      z-index: 10000;
+    }
+    #popupBox {
+      background: #fff;
+      padding: 20px;
+      border-radius: 10px;
+      max-width: 350px;
+      text-align: center;
+      box-shadow: 0px 4px 10px rgba(0,0,0,0.25);
+    }
+    #popupBox h3 {
+      margin-bottom: 20px;
+      font-size: 18px;
+    }
+    #popupYes, #popupNo {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 5px;
+      margin: 0 8px;
+      cursor: pointer;
+      font-size: 15px;
+    }
+    #popupYes { background: #e74c3c; color: #fff; }
+    #popupYes:hover { background: #c0392b; }
+    #popupNo { background: #6c757d; color: #fff; }
+    #popupNo:hover { background: #5a6268; }
+  </style>
+</head>
+<body>
+  <header>
+    <nav>
+      <div class="logo">
+        <h1><a href="about-contact.html">SwiftBite</a></h1>
+      </div>
+
+      <div class="icon-nav">
+        <a href="customer-dashboard.html" class="icon-link">
+          <i class="fas fa-home"></i><span>Home</span>
+        </a>
+        <a href="cart.html" class="icon-link">
+          <i class="fas fa-shopping-cart"></i><span>Cart</span>
+        </a>
+        <a href="orders.html" class="icon-link">
+          <i class="fas fa-receipt"></i><span>Orders</span>
+        </a>
+        <a href="customer-profile.html" class="icon-link">
+          <i class="fas fa-user-circle"></i><span>Profile</span>
+        </a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <div id="cartContainer" class="product-container">
+      <div class="cart-summary">
+        <div id="totalPrice"></div>
+        <button class="checkout-btn" onclick="checkout()">Checkout</button>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <p>&copy; 2025 SwiftBite. All rights reserved.</p>
+  </footer>
+
+  <!-- 🔔 Toast container -->
+  <div id="toast"></div>
+
+  <!-- 🪟 Popup Modal -->
+  <div id="popupOverlay">
+    <div id="popupBox">
+      <h3 id="popupMessage">Are you sure?</h3>
+      <button id="popupYes">Yes</button>
+      <button id="popupNo">Cancel</button>
+    </div>
+  </div>
+
+  <script>
+    function showToast(message, type = "info") {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.className = type;
+      toast.style.display = "block";
+      setTimeout(() => { toast.style.display = "none"; }, 2500);
+    }
+
+    function showPopup(message, onConfirm) {
+      const overlay = document.getElementById("popupOverlay");
+      document.getElementById("popupMessage").innerHTML = message;
+
+      overlay.style.display = "flex";
+      document.getElementById("popupYes").onclick = () => { overlay.style.display = "none"; onConfirm(); };
+      document.getElementById("popupNo").onclick = () => { overlay.style.display = "none"; };
+    }
+
+    async function updateQuantity(docId, delta) {
+      const qtySpan = document.querySelector(`#cart-item-${docId} .quantity-value`);
+      if (!qtySpan) return;
+      let currentQty = parseInt(qtySpan.textContent, 10) || 0;
+      let newQty = currentQty + delta;
+      if (newQty < 1) newQty = 1;
+      if (newQty === currentQty) return;
+      try {
+        await db.collection("cart").doc(docId).update({ quantity: newQty });
+        qtySpan.textContent = newQty;
+        recalcTotal();
+      } catch (err) {
+        console.error("Failed to update quantity:", err);
+        showToast("Could not update quantity.", "error");
+      }
+    }
+
+    async function deleteItem(docId) {
+      showPopup("Remove this item from your cart?", async () => {
+        try {
+          await db.collection("cart").doc(docId).delete();
+          const el = document.getElementById(`cart-item-${docId}`);
+          if (el) el.remove();
+          const remaining = document.querySelectorAll(".cart-item").length;
+          const summaryEl = document.querySelector(".cart-summary");
+          const container = document.getElementById("cartContainer");
+          if (remaining === 0) {
+            if (summaryEl) summaryEl.remove();
+            container.innerHTML = "<p>Your cart is empty!</p>";
+          } else {
+            recalcTotal();
+          }
+          showToast("Item removed from cart.", "success");
+        } catch (err) {
+          console.error("Failed to delete item:", err);
+          showToast("Could not delete item.", "error");
+        }
+      });
+    }
+
+    function recalcTotal() {
+      let newTotal = 0;
+      document.querySelectorAll(".cart-item").forEach(item => {
+        const checkbox = item.querySelector(".item-checkbox");
+        if (checkbox && checkbox.checked) {
+          const priceEl = item.querySelector(".item-price");
+          const price = parseFloat(priceEl?.dataset?.value) || 0;
+          const qty = parseInt(item.querySelector(".quantity-value")?.textContent) || 0;
+          newTotal += price * qty;
+        }
+      });
+      const totalEl = document.getElementById("totalPrice");
+      if (totalEl) totalEl.textContent = `Total: ₱${newTotal.toFixed(2)}`;
+    }
+
+// ✅ Checkout with customer info + order summary
+async function checkout() {
+  const user = firebase.auth().currentUser;
+  if (!user) {
+    showToast("Please log in to checkout.", "error");
+    return;
+  }
+
+  const selectedItems = [];
+  document.querySelectorAll(".cart-item").forEach(item => {
+    const checkbox = item.querySelector(".item-checkbox");
+    if (checkbox && checkbox.checked) {
+      const docId = item.id.replace("cart-item-", "");
+      const name = item.querySelector("h3")?.textContent || "";
+      const restaurant = item.querySelector(".restaurant-name")?.textContent || "";
+      const price = parseFloat(item.querySelector(".item-price")?.dataset?.value) || 0;
+      const qty = parseInt(item.querySelector(".quantity-value")?.textContent) || 1;
+      const image = item.querySelector("img")?.src || "";
+      selectedItems.push({ docId, name, restaurant, price, qty, image });
+    }
+  });
+
+  if (selectedItems.length === 0) {
+    showToast("Please select at least one item to checkout.", "error");
+    return;
+  }
+
+  // 🧾 Fetch user info
+  const userDoc = await db.collection("users").doc(user.uid).get();
+  const userData = userDoc.exists ? userDoc.data() : {};
+  const name = userData.name || "N/A";
+  const contact = userData.contact || "N/A";
+  const address = userData.address || "N/A";
+
+  const total = selectedItems.reduce((sum, i) => sum + i.price * i.qty, 0);
+
+  // 🧾 Build popup content
+  let orderSummary = `
+    <strong>Customer Details</strong><br>
+    Name: ${name}<br>
+    Contact: ${contact}<br>
+    Address: ${address}<br><br>
+    <strong>Order Summary</strong><br>
+  `;
+  selectedItems.forEach(i => {
+    orderSummary += `${i.name} × ${i.qty} — ₱${(i.price * i.qty).toFixed(2)}<br>`;
+  });
+  orderSummary += `<br><strong>Total:</strong> ₱${total.toFixed(2)}<br><br>Confirm to place this order?`;
+
+  // 🔔 Use popup confirmation
+  showPopup(orderSummary, async () => {
+    try {
+      const orderData = {
+        userId: user.uid,
+        userInfo: { name, contact, address },
+        items: selectedItems.map(i => ({
+          productId: i.docId,
+          name: i.name,
+          restaurant: i.restaurant,
+          price: i.price,
+          quantity: i.qty,
+          image: i.image
+        })),
+        total: total,
+        status: "pending",
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      };
+
+      await db.collection("orders").add(orderData);
+
+      // 🧹 Clear items from cart
+      for (const i of selectedItems) {
+        await db.collection("cart").doc(i.docId).delete();
+        const el = document.getElementById(`cart-item-${i.docId}`);
+        if (el) el.remove();
+      }
+
+      recalcTotal();
+      showToast("Order placed successfully!", "success");
+      setTimeout(() => { window.location.href = "orders.html"; }, 1200);
+
+    } catch (err) {
+      console.error("Checkout failed:", err);
+      showToast("Failed to place order.", "error");
+    }
+  });
+}
+
+
+
+    // ✅ Add-to-cart function (with product image + logo)
+    async function addToCart(productId) {
+      const user = firebase.auth().currentUser;
+      if (!user) {
+        showToast("Please log in to add items to your cart.", "error");
+        return;
+      }
+      try {
+        const productRef = db.collection("products").doc(productId);
+        const productSnap = await productRef.get();
+        if (!productSnap.exists) { showToast("Product not found.", "error"); return; }
+        const product = productSnap.data();
+        const cartRef = db.collection("cart")
+          .where("userId", "==", user.uid)
+          .where("productId", "==", productId);
+        const existing = await cartRef.get();
+        if (!existing.empty) {
+          const docId = existing.docs[0].id;
+          const currentQty = existing.docs[0].data().quantity || 1;
+          await db.collection("cart").doc(docId).update({ quantity: currentQty + 1 });
+        } else {
+          await db.collection("cart").add({
+            userId: user.uid,
+            productId: productId,
+            name: product.name,
+            restaurant: product.restaurant,
+            price: product.price,
+            logo: product.logo,
+            image: product.image,
+            quantity: 1,
+            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+        }
+        showToast("Added to cart!", "success");
+      } catch (err) {
+        console.error("Add to cart failed:", err);
+        showToast("Failed to add to cart.", "error");
+      }
+    }
+
+    firebase.auth().onAuthStateChanged(async (user) => {
+      if (!user) {
+        showToast("Please log in to view your cart.", "error");
+        window.location.href = "login.html";
+        return;
+      }
+      const cartRef = db.collection("cart").where("userId", "==", user.uid);
+      const snapshot = await cartRef.get();
+      const container = document.getElementById("cartContainer");
+      const summary = document.querySelector(".cart-summary");
+      container.innerHTML = "";
+      if (snapshot.empty) {
+        container.innerHTML = "<p>Your cart is empty!</p>";
+        return;
+      }
+      snapshot.forEach(doc => {
+        const cartItem = doc.data();
+        const docId = doc.id;
+        const itemElement = document.createElement("div");
+        itemElement.classList.add("cart-item");
+        itemElement.id = `cart-item-${docId}`;
+        itemElement.innerHTML = `
+          <input type="checkbox" class="item-checkbox" onchange="recalcTotal()" checked>
+          <img src="${cartItem.image}" alt="${cartItem.name}">
+          <div class="cart-item-details">
+            <h3>${cartItem.name}</h3>
+            <p class="restaurant-name">
+			  <img src="${cartItem.logo}" alt="${cartItem.restaurant}" style="width:20px;height:20px;border-radius:50%;vertical-align:middle;margin-right:4px;">
+			  ${cartItem.restaurant}
+			</p>
+			<p class="item-price" data-value="${cartItem.price}">₱${cartItem.price.toFixed(2)}</p>
+            <div class="quantity-controls">
+              <button onclick="updateQuantity('${docId}', -1)">-</button>
+              <span class="quantity-value">${cartItem.quantity}</span>
+              <button onclick="updateQuantity('${docId}', 1)">+</button>
+            </div>
+          </div>
+          <button class="delete-btn" onclick="deleteItem('${docId}')">Delete</button>
+        `;
+        container.appendChild(itemElement);
+      });
+      if (summary) container.appendChild(summary);
+      recalcTotal();
+    });
+  </script>
+</body>
+</html>

@@ -95,7 +95,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 alert(`Error logging in: ${errorMessage}`);
             });
     });
-
+        // CONTACT FORM //
 		const contactForm = document.getElementById("contactForm");
 		const successModal = document.getElementById("successModal");
 		const closeModal = document.getElementById("closeModal");
@@ -136,3 +136,5 @@ document.addEventListener('DOMContentLoaded', () => {
 				successModal.style.display = "none";
 			}
 		};
+		
+		

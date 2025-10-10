@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jollibee Menu - SwiftBite</title>
+  <link rel="stylesheet" href="customer.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore-compat.js"></script>
+
+  <style>
+    /* Page styling for restaurant header */
+   .hero {
+	  text-align: center;
+	  background-color: #ffffff;
+	  background-image: none;
+	  padding: 10px 20px 10px; 
+	  margin-top: 10px; 
+	  border-bottom: 2px solid #f4f4f4;
+	}
+
+    .hero-content img {
+	  position: relative;
+      width: 150px;
+      height: 150px;
+      border-radius: 50%; 
+      border: 3px solid #f4c430;
+      object-fit: cover;
+	  top: -60px;
+      margin-bottom: 10px;
+    }
+
+    .hero-content h2 {
+      font-size: 3em;
+      color: #333;
+      margin-top: -50px;
+      margin-bottom: 10px;
+    }
+
+    .hero-content p {
+      color: #777;
+      margin-top: 0;
+      font-size: 2em;
+    }
+
+    .dishes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+      padding: 40px;
+      justify-items: center;
+    }
+
+    .dish-item {
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      text-align: center;
+      padding: 15px;
+      width: 230px;
+    }
+
+    .dish-item img {
+      width: 100%;
+      border-radius: 10px;
+    }
+
+    .dish-item h4 {
+      margin: 10px 0 5px;
+      font-size: 1.1em;
+    }
+
+    .dish-item .price {
+      color: #e63946;
+      font-weight: bold;
+    }
+
+    .btn-primary {
+      background-color: #2f6f61;
+      color: white;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .btn-primary:hover {
+      background-color: #25584d;
+    }
+
+  </style>
+</head>
+
+<body>
+  <!-- ✅ HEADER -->
+  <header>
+    <nav>
+      <div class="logo">
+        <h1><a href="about-contact.html">SwiftBite</a></h1>
+      </div>
+      <div class="icon-nav">
+        <a href="customer-dashboard.html" class="icon-link">
+          <i class="fas fa-home"></i><span>Home</span>
+        </a>
+        <a href="cart.html" class="icon-link">
+          <i class="fas fa-shopping-cart"></i><span>Cart</span>
+        </a>
+        <a href="orders.html" class="icon-link">
+          <i class="fas fa-receipt"></i><span>Orders</span>
+        </a>
+        <a href="customer-profile.html" class="icon-link">
+          <i class="fas fa-user-circle"></i><span>Profile</span>
+        </a>
+      </div>
+    </nav>
+  </header>
+
+  <!-- 🍔 MENU SECTION -->
+  <main>
+    <section class="hero">
+      <div class="hero-content">
+        <img src="img/jollibee.png" alt="Jollibee Logo">
+        <h2>Jollibee Menu</h2>
+        <p>Delicious favorites from the Bee!</p>
+      </div>
+    </section>
+
+    <section class="dishes-grid">
+      <div class="dish-item">
+        <img src="img/featured1.png" alt="Fried Chicken">
+        <h4>Fried Chicken</h4>
+        <p class="price">₱120.00</p>
+        <button class="btn-primary" onclick="addToCart('Fried Chicken',120,'Jollibee','img/featured1.png')">Add to Cart</button>
+      </div>
+
+      <div class="dish-item">
+        <img src="img/featured5.png" alt="Spaghetti">
+        <h4>Spaghetti</h4>
+        <p class="price">₱76.00</p>
+        <button class="btn-primary" onclick="addToCart('Spaghetti',76,'Jollibee','img/featured5.png')">Add to Cart</button>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; 2025 SwiftBite. All rights reserved.</p>
+  </footer>
+
+  <!-- 🔥 SCRIPT -->
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyDs1uz_93tgOtQ-KuFY7RgYVjb_Qg2TQWk",
+      authDomain: "soft-eng-2adc3.firebaseapp.com",
+      projectId: "soft-eng-2adc3",
+      storageBucket: "soft-eng-2adc3.appspot.com",
+      messagingSenderId: "753681428071",
+      appId: "1:753681428071:web:a097c5570abf0a7358aec2"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+
+    // ✅ Add to Cart
+    async function addToCart(name, price, restaurant, image) {
+      const user = auth.currentUser;
+      if (!user) {
+        alert("Please login first to add items to your cart.");
+        window.location.href = "login.html";
+        return;
+      }
+
+      try {
+        await db.collection("cart").add({
+          userId: user.uid,
+          name: name,
+          price: price,
+          restaurant: restaurant,
+          image: image,
+          quantity: 1,
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        alert(`✅ ${name} added to your cart!`);
+      } catch (error) {
+        console.error("Error adding to cart:", error);
+        alert("❌ Failed to add item. Please try again.");
+      }
+    }
+  </script>
+</body>
+</html>

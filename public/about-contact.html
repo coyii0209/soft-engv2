@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About & Contact - SwiftBite</title>
+  <link rel="stylesheet" href="customer.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore-compat.js"></script>
+
+  <script>
+       const firebaseConfig = {
+            apiKey: "AIzaSyDs1uz_93tgOtQ-KuFY7RgYVjb_Qg2TQWk",
+            authDomain: "soft-eng-2adc3.firebaseapp.com",
+            projectId: "soft-eng-2adc3",
+            storageBucket: "soft-eng-2adc3.firebasestorage.app",
+            messagingSenderId: "753681428071",
+            appId: "1:753681428071:web:a097c5570abf0a7358aec2"
+       };
+
+       const app = firebase.initializeApp(firebaseConfig);
+       const auth = firebase.auth();
+       const db = firebase.firestore();
+   </script>
+	
+</head>
+<body>
+  <!-- Header -->
+  <header>
+    <nav>
+      <div class="logo">
+        <h1>SwiftBite</h1>
+      </div>
+      <div class="icon-nav">
+        <a href="customer-dashboard.html" class="icon-link">
+          <i class="fas fa-home"></i>
+          <span>Home</span>
+        </a>
+        <a href="cart.html" class="icon-link">
+          <i class="fas fa-shopping-cart"></i>
+          <span>Cart</span>
+        </a>
+        <a href="orders.html" class="icon-link">
+          <i class="fas fa-receipt"></i>
+          <span>Orders</span>
+        </a>
+        <a href="customer-profile.html" class="icon-link">
+          <i class="fas fa-user-circle"></i>
+          <span>Profile</span>
+        </a>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Main Content -->
+  <main>
+    <!-- Company Intro -->
+    <section class="company-intro">
+      <div class="company-logo">
+        <img src="img/swiftbite-logo.png" alt="SwiftBite Logo">
+        <h2>SWIFTBITE</h2>
+        <p>Online Food Delivery System</p>
+      </div>
+    </section>
+
+    <!-- About Us -->
+    <section class="about-us">
+      <h3>About Us</h3>
+      <p>
+        SwiftBite is dedicated to bringing you the best food delivery experience.
+        We partner with local restaurants to deliver fresh and delicious meals
+        right to your doorstep. Our mission is to make dining convenient,
+        enjoyable, and accessible for everyone.
+      </p>
+    </section>
+
+    <!-- Contact Form -->
+    <section id="contact" class="contact-us">
+      <h3>Contact Us</h3>
+      <p>Have questions or feedback? Reach out to us!</p>
+      <form id="contactForm">
+        <input type="text" id="name" placeholder="Your Name" required>
+        <input type="email" id="email" placeholder="Your Email" required>
+        <textarea id="message" placeholder="Your Message" required></textarea>
+        <button type="submit" class="btn-primary">Send Message</button>
+      </form>
+    </section>
+  </main>
+
+  <!-- ✅ Success Modal -->
+  <div id="successModal" class="modal" style="display: none;">
+    <div class="modal-content">
+      <span class="close-btn" id="closeModal">&times;</span>
+      <h2>✅ Message Sent!</h2>
+      <p>Your message has been sent successfully. We'll get back to you soon!</p>
+    </div>
+  </div>
+
+<script>
+    const contactForm = document.getElementById("contactForm");
+	const successModal = document.getElementById("successModal");
+	const closeModal = document.getElementById("closeModal");
+
+contactForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const name = document.getElementById("name").value;
+    const email = document.getElementById("email").value;
+    const message = document.getElementById("message").value;
+
+    try {
+        await db.collection("messages").add({
+            name: name,
+            email: email,
+            message: message,
+            timestamp: firebase.firestore.FieldValue.serverTimestamp()
+        });
+
+        // Show modal only after success
+        successModal.style.display = "flex";
+        contactForm.reset();
+
+    } catch (error) {
+        alert("❌ Error sending message. Try again.");
+        console.error("Error writing document: ", error);
+    }
+});
+
+// Close modal when X is clicked
+closeModal.onclick = () => {
+    successModal.style.display = "none";
+};
+
+// Close modal when clicking outside the box
+window.onclick = (e) => {
+    if (e.target === successModal) {
+        successModal.style.display = "none";
+    }
+};
+</script>
+
+  <!-- Footer -->
+  <footer>
+    <p>&copy; 2025 SwiftBite. All rights reserved.</p>
+  </footer>
+</body>
+</html>

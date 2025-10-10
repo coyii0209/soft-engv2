@@ -1,519 +1,368 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SwiftBite Dashboard</title>
-  <style>
+  <meta charset="UTF-8" />
+  <title>Admin Dashboard - SwiftBite (Fixed)</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <style>
     body {
       margin: 0;
-      font-family: Arial, sans-serif;
+      font-family: "Segoe UI", Arial, sans-serif;
       display: flex;
       height: 100vh;
+      background: #f4f6f9;
     }
-
     /* Sidebar */
     .sidebar {
       width: 220px;
-      background: #d1d1d6;
-      padding-top: 20px;
+      background: #176d4a;
+      color: white;
       display: flex;
       flex-direction: column;
+      padding-top: 20px;
     }
-
-    .profile-logo {
+    .sidebar h2 {
+      text-align: center;
+      margin-bottom: 30px;
+      font-size: 22px;
+    }
+    .sidebar a {
+      padding: 15px 20px;
+      color: white;
+      text-decoration: none;
       display: flex;
       align-items: center;
-      justify-content: flex-start;
-      padding-left: 20px;
+      gap: 10px;
+      transition: background 0.2s;
     }
-    .profile-logo img {
-      width: 50px;
-      height: 50px;
-      border-radius: 50%;
+    .sidebar a:hover, .sidebar a.active {
+      background: #0f4e35;
     }
-    .profile-logo h2 {
-      font-size: 18px;
-      color: #333;
-      font-weight: bold;
-    }
-
-    .sidebar a {
-      padding: 15px;
-      text-decoration: none;
-      color: black;
-      font-weight: bold;
-      display: block;
-      transition: background 0.3s;
-    }
-    .profile-logo a:hover {
-      background: none !important;
-    }
-    .sidebar a.active,
-    .sidebar a:hover {
-      background: #2f6f61;
-      color: #fff;
-    }
-
-    /* Main Content */
+    /* Main */
     .main {
       flex: 1;
-      background: #fff url('img/bg2.jpg') no-repeat center center;
-      background-size: cover;
       padding: 20px;
       overflow-y: auto;
-      position: relative;
     }
-
-    .content-section { display: none; }
-    .content-section.active { display: block; }
-
-    /* Dashboard cards */
-    .card-container {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 15px;
-      margin-top: 20px;
-    }
-    .card {
-      background: #24574b;
-      color: #fff;
-      padding: 20px;
-      border-radius: 8px;
-      text-align: center;
-      font-weight: bold;
-      cursor: pointer;
-      transition: transform 0.2s, background 0.3s;
-    }
-    .card:hover {
-      background: #193c34;
-      transform: scale(1.05);
-    }
-
-    /* Delivery Section */
-    .delivery-item {
-      display: flex;
-      align-items: center;
-      padding: 10px;
-      background: #fff;
-      margin-bottom: 10px;
-      border-bottom: 1px solid #ccc;
-      position: relative;
-    }
-    .food-img {
-      width: 60px;
-      height: 40px;
-      object-fit: cover;
-      margin-right: 10px;
-    }
-    .food-details { flex: 1; }
-    .food-name { font-weight: bold; margin: 0; }
-    .food-restaurant { font-size: 12px; color: gray; margin: 0; }
-
-    .motor-btn {
-      background: #24574b;
-      color: white;
-      border: none;
-      padding: 8px 12px;
-      border-radius: 50%;
-      cursor: pointer;
-    }
-    .motor-btn:hover { background: #193c34; }
-
-    /* Back Button */
-    .back-btn {
-      background: #24574b;
-      color: white;
-      border: none;
-      padding: 10px 18px;
-      font-size: 16px;
-      border-radius: 6px;
-      cursor: pointer;
-      margin-bottom: 15px;
-    }
-    .back-btn:hover { background: #193c34; }
-
-    /* Popup Panels */
-    .assign-panel, .summary-panel, .popup-panel {
-      display: none;
-      position: absolute;
-      right: 40px;
-      width: 300px;
-      background: #f9f9f9;
-      border: 1px solid #ccc;
-      border-radius: 10px;
-      padding: 15px;
-      z-index: 1000;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
-    }
-    .assign-panel h3, .summary-panel h3, .popup-panel h3 {
-      margin-top: 0;
-      margin-bottom: 15px;
+    header {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      margin-bottom: 20px;
     }
-    .close-btn {
-      cursor: pointer;
-      font-size: 18px;
-      font-weight: bold;
+    header h1 {
+      margin: 0;
+    }
+    header button {
+      background: #e74c3c;
       border: none;
-      background: none;
-      color: #333;
+      padding: 8px 14px;
+      border-radius: 6px;
+      color: white;
+      cursor: pointer;
     }
-
-    .rider {
+    header button:hover {
+      background: #c0392b;
+    }
+    /* Dashboard cards */
+    .cards {
       display: flex;
-      align-items: center;
-      background: #eee;
-      margin-bottom: 10px;
-      padding: 10px;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .card {
+      flex: 1;
+      min-width: 200px;
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+    .card:hover {
+      transform: translateY(-5px);
+    }
+    .card h3 {
+      margin: 0;
+      font-size: 20px;
+      color: #176d4a;
+    }
+    .card p {
+      margin: 10px 0 0;
+      color: #555;
+    }
+    /* Orders list */
+    .orders-container {
+      background: white;
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+    .order-card {
+      border: 1px solid #ddd;
       border-radius: 8px;
+      padding: 15px;
+      margin-bottom: 20px;
     }
-    .rider-img {
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      margin-right: 10px;
+    .order-items {
+      margin-top: 10px;
+      padding-left: 20px;
     }
-    .check-btn {
-      margin-left: auto;
-      background: #24574b;
-      color: white;
-      border: none;
-      padding: 6px 10px;
-      border-radius: 50%;
-      cursor: pointer;
+    .order-items li {
+      margin-bottom: 5px;
     }
-    .check-btn:hover { background: #193c34; }
+    .accept-btn { background: #2ecc71; color: white; border: none; border-radius: 6px; padding: 6px 12px; cursor: pointer; }
+    .accept-btn:hover { background: #27ae60; }
+    select {
+      padding: 5px;
+      margin-left: 8px;
+    }
 
-    /* Pending & Completed Orders */
-    .pending-item, .completed-item {
-      display: flex;
+    /* Back button style */
+    .back-btn {
+      display: inline-flex;
       align-items: center;
-      padding: 10px;
-      background: #fff;
-      margin-bottom: 10px;
-      border-bottom: 1px solid #ccc;
-    }
-    .pending-item .food-details,
-    .completed-item .food-details { flex: 1; }
-    .arrow-btn {
-      background: #24574b;
+      justify-content: center;
+      background: #176d4a;
       color: white;
-      border: none;
-      padding: 6px 10px;
+      font-weight: bold;
+      font-size: 18px;
       border-radius: 6px;
+      padding: 6px 14px;
+      margin-right: 10px;
       cursor: pointer;
+      transition: background 0.2s ease;
     }
-    .arrow-btn:hover { background: #193c34; }
-
-    .summary-table {
-      width: 100%;
-      border-collapse: collapse;
+    .back-btn:hover {
+      background: #0f4e35;
     }
-    .summary-table td {
-      padding: 6px;
-      border-bottom: 1px solid #ddd;
-    }
-
-    /* Add Product Button */
-    .add-btn {
-      background: #24574b;
-      color: white;
-      border: none;
-      padding: 10px 16px;
-      font-size: 14px;
-      border-radius: 6px;
-      cursor: pointer;
-      float: right;
-      margin-bottom: 15px;
-    }
-    .add-btn:hover { background: #193c34; }
-
-    /* Form fields */
-    .popup-panel input, .popup-panel select {
-      width: 100%;
-      padding: 6px;
-      margin-bottom: 10px;
-      border: 1px solid #ccc;
-      border-radius: 6px;
-    }
-    .popup-panel button.save-btn {
-      background: #24574b;
-      color: white;
-      border: none;
-      padding: 8px 12px;
-      border-radius: 6px;
-      cursor: pointer;
-    }
-    .popup-panel button.save-btn:hover { background: #193c34; }
   </style>
 </head>
 <body>
-
-  <!-- Sidebar -->
   <div class="sidebar">
-    <div class="profile-logo">
-      <a href="profile.html"><img src="img/profile.png" alt="Profile Logo" /></a>
-      <h2>SWIFTBITE ADMIN</h2>
-    </div>
-    <a href="#" class="active" onclick="showSection('dashboard')">Dashboard</a>
-    <a href="#" onclick="showSection('menu')">Menu</a>
-    <a href="#" onclick="showSection('rider')">Rider</a>
-    <a href="#" onclick="showSection('finances')">Finances</a>
+    <h2>SwiftBite</h2>
+    <a href="#" class="active" onclick="showSection('dashboard')"><i class="fa fa-home"></i> Dashboard</a>
+    <a href="#" onclick="showSection('menu')"><i class="fa fa-utensils"></i> Menu</a>
+    <a href="#" onclick="showSection('rider')"><i class="fa fa-motorcycle"></i> Rider</a>
+    <a href="#" onclick="showSection('finances')"><i class="fa fa-coins"></i> Finances</a>
   </div>
 
-  <!-- Main -->
   <div class="main">
-    <!-- Dashboard -->
-    <div id="dashboard" class="content-section active">
-      <h1>Dashboard</h1>
-      <div class="card-container">
-        <div class="card" onclick="showSection('delivery')">Delivery<br>10</div>
-        <div class="card" onclick="showSection('pending')">Pending Orders<br>8</div>
-        <div class="card" onclick="showSection('completed')">Completed Orders<br>17</div>
-        <div class="card" onclick="showSection('sales')">Total Sales</div>
-        <div class="card" onclick="showSection('dishes')">Best Selling Dishes</div>
-        <div class="card" onclick="showSection('restaurants')">Best Selling Restaurants</div>
+    <header>
+      <h1>Admin Dashboard</h1>
+      <button onclick="logout()">Logout</button>
+    </header>
+
+    <div id="dashboardSection" class="section">
+      <div class="cards">
+        <div class="card" onclick="showSection('pending')"><h3>Pending Orders</h3><p>Orders placed by customers</p></div>
+        <div class="card" onclick="showSection('delivery')"><h3>Delivery</h3><p>Accepted & active orders</p></div>
+        <div class="card" onclick="showSection('history')"><h3>Orders History</h3><p>Past completed orders</p></div>
       </div>
     </div>
 
-    <!-- Delivery -->
-    <div id="delivery" class="content-section">
-      <button class="back-btn" onclick="showSection('dashboard')">← Back</button>
-      <h1>DELIVERY</h1>
-
-      <div class="delivery-item">
-        <img src="img/bcb.jfif" class="food-img">
-        <div class="food-details"><p class="food-name">BBQ Chicken Burger</p><p class="food-restaurant">KFC</p></div>
-        <button class="motor-btn" onclick="toggleAssignRider(event)">🛵</button>
-      </div>
-      <div class="delivery-item">
-        <img src="img/bvs.jfif" class="food-img">
-        <div class="food-details"><p class="food-name">Bacon and Veggies Salad</p><p class="food-restaurant">McDonald's</p></div>
-        <button class="motor-btn" onclick="toggleAssignRider(event)">🛵</button>
-      </div>
+    <div id="pendingSection" class="section" style="display:none;">
+      <h2><span class="back-btn" onclick="showSection('dashboard')">&#x276E;</span> Pending Orders</h2>
+      <div class="orders-container" id="pendingList">Loading pending orders...</div>
     </div>
 
-    <!-- Assign Rider Popup -->
-    <div id="assignRiderPanel" class="assign-panel">
-      <h3>ASSIGN RIDER <button class="close-btn" onclick="closeAssignRider()">×</button></h3>
-      <div class="rider"><img src="img/rider.png" class="rider-img"><p>RIDER #1</p><button class="check-btn">✔</button></div>
-      <div class="rider"><img src="img/rider.png" class="rider-img"><p>RIDER #2</p><button class="check-btn">✔</button></div>
-      <div class="rider"><img src="img/rider.png" class="rider-img"><p>RIDER #3</p><button class="check-btn">✔</button></div>
+    <div id="deliverySection" class="section" style="display:none;">
+      <h2><span class="back-btn" onclick="showSection('dashboard')">&#x276E;</span> Delivery Orders</h2>
+      <div class="orders-container" id="ordersList">Loading delivery orders...</div>
     </div>
 
-    <!-- Pending Orders -->
-    <div id="pending" class="content-section">
-      <button class="back-btn" onclick="showSection('dashboard')">← Back</button>
-      <h1>PENDING ORDERS</h1>
-
-      <div class="pending-item">
-        <img src="img/ccb.jpg" class="food-img">
-        <div class="food-details"><p class="food-name">Classic Cheese Burger</p><p>₱120.00</p></div>
-        <button class="arrow-btn" onclick="toggleOrderSummary(event)">→</button>
-      </div>
-      <div class="pending-item">
-        <img src="img/vbhss.webp" class="food-img">
-        <div class="food-details"><p class="food-name">Veggie & Bacon Hot Sauce Sandwich</p><p>₱220.00</p></div>
-        <button class="arrow-btn" onclick="toggleOrderSummary(event)">→</button>
-      </div>
+    <div id="historySection" class="section" style="display:none;">
+      <h2><span class="back-btn" onclick="showSection('dashboard')">&#x276E;</span> Orders History</h2>
+      <div class="orders-container" id="historyList">No past orders yet.</div>
     </div>
 
-    <!-- Completed Orders -->
-    <div id="completed" class="content-section">
-      <button class="back-btn" onclick="showSection('dashboard')">← Back</button>
-      <h1>COMPLETED ORDERS</h1>
-
-      <div class="completed-item">
-        <img src="img/ccb.jpg" class="food-img">
-        <div class="food-details"><p class="food-name">Classic Cheese Burger (400 Cals)</p><p>₱120.00</p></div>
-        <button class="arrow-btn" onclick="toggleCompletedSummary(event)">→</button>
-      </div>
-      <div class="completed-item">
-        <img src="img/scssb.jpg" class="food-img">
-        <div class="food-details"><p class="food-name">Simply Cheese with Sesame Seed buns</p><p>₱150.00</p></div>
-        <button class="arrow-btn" onclick="toggleCompletedSummary(event)">→</button>
-      </div>
-    </div>
-
-    <!-- Order Summary Popup (shared) -->
-    <div id="orderSummaryPanel" class="summary-panel">
-      <h3>ORDER SUMMARY <button class="close-btn" onclick="closeOrderSummary()">×</button></h3>
-      <img src="img/ccb.jpg" class="food-img">
-      <p><b>Classic Cheese Burger</b><br>₱120.00</p>
-      <table class="summary-table">
-        <tr><td>Quantity:</td><td>1</td></tr>
-        <tr>
-          <td>Customer’s Info:</td>
-          <td><a href="#" onclick="showCustomerInfo()">View</a></td>
-        </tr>
-        <tr><td>Mode of Payment:</td><td>---</td></tr>
-        <tr><td>Assigned Rider:</td><td>---</td></tr>
-        <tr><td>Delivery Fee:</td><td>₱50</td></tr>
-        <tr><td>Total Payment:</td><td>₱170</td></tr>
-      </table>
-    </div>
-
-    <!-- Customer Info Popup -->
-    <div id="customerInfoPanel" class="summary-panel">
-      <h3>CUSTOMER INFO <button class="close-btn" onclick="closeCustomerInfo()">×</button></h3>
-      <p><b>Name:</b> Juan Dela Cruz</p>
-      <p><b>Address:</b> 123 Sampaloc St, Manila</p>
-      <p><b>Contact:</b> 09123456789</p>
-    </div>
-
-	<!-- Total Sales -->
-	<div id="sales" class="content-section">
-	  <button class="back-btn" onclick="showSection('dashboard')">← Back</button>
-	  <h1>TOTAL SALES</h1>
-
-	  <div style="display: flex; gap: 20px; align-items: flex-start; flex-wrap: wrap;">
-		
-		<!-- Left side: Dropdown + Table -->
-		<div style="flex: 1; min-width: 250px;">
-		  <label for="yearSelect"><b>YEAR</b></label>
-		  <select id="yearSelect" style="margin: 10px 0; padding: 5px;">
-			<option value=""></option>
-			<option value="2020">2020</option>
-			<option value="2021">2021</option>
-			<option value="2022">2022</option>
-			<option value="2023">2023</option>
-			<option value="2024">2024</option>
-			<option value="2025">2025</option>
-		  </select>
-
-		  <table style="width: 100%; border-collapse: collapse; margin-top: 10px; background:#fff;">
-			<tr style="background:#f0f0f0;">
-			  <th style="border:1px solid #ccc; padding:6px; text-align:left;">MONTH</th>
-			  <th style="border:1px solid #ccc; padding:6px; text-align:left;">SALES</th>
-			</tr>
-			<tr><td style="border:1px solid #ccc; padding:6px;">January</td><td style="border:1px solid #ccc; padding:6px;">-</td></tr>
-			<tr><td style="border:1px solid #ccc; padding:6px;">February</td><td style="border:1px solid #ccc; padding:6px;">-</td></tr>
-			<tr><td style="border:1px solid #ccc; padding:6px;">March</td><td style="border:1px solid #ccc; padding:6px;">-</td></tr>
-			<tr><td style="border:1px solid #ccc; padding:6px;">April</td><td style="border:1px solid #ccc; padding:6px;">-</td></tr>
-			<tr><td style="border:1px solid #ccc; padding:6px;">May</td><td style="border:1px solid #ccc; padding:6px;">-</td></tr>
-			<tr><td style="border:1px solid #ccc; padding:6px;">June</td><td style="border:1px solid #ccc; padding:6px;">-</td></tr>
-			<tr><td style="border:1px solid #ccc; padding:6px;">July</td><td style="border:1px solid #ccc; padding:6px;">-</td></tr>
-			<tr><td style="border:1px solid #ccc; padding:6px;">August</td><td style="border:1px solid #ccc; padding:6px;">-</td></tr>
-			<tr><td style="border:1px solid #ccc; padding:6px;">September</td><td style="border:1px solid #ccc; padding:6px;">-</td></tr>
-			<tr><td style="border:1px solid #ccc; padding:6px;">October</td><td style="border:1px solid #ccc; padding:6px;">-</td></tr>
-			<tr><td style="border:1px solid #ccc; padding:6px;">November</td><td style="border:1px solid #ccc; padding:6px;">-</td></tr>
-			<tr><td style="border:1px solid #ccc; padding:6px;">December</td><td style="border:1px solid #ccc; padding:6px;">-</td></tr>
-		  </table>
-		</div>
-	  </div>
-	</div>
-
-    <!-- Menu Section -->
-    <div id="menu" class="content-section">
-      <h1>Menu</h1>
-      <button class="add-btn" onclick="openAddProduct()">+ Add Product</button>
-    </div>
-
-    <!-- Add Product Modal -->
-	<div id="addProductModal" class="modal">
-	  <div class="modal-content">
-		<h3>Add Product <button class="close-btn" onclick="closeAddProduct()">×</button></h3>
-		<input type="text" placeholder="Product Name">
-		<input type="number" placeholder="Price">
-		<input type="text" placeholder="Category">
-		<button class="save-btn">Save</button>
-	  </div>
-	</div>
-
-
-    <!-- Other Sections -->
-    <div id="dishes" class="content-section"><h1>Best Selling Dishes</h1></div>
-    <div id="restaurants" class="content-section"><h1>Best Selling Restaurants</h1></div>
-    <div id="rider" class="content-section"><h1>Rider</h1></div>
-    <div id="finances" class="content-section"><h1>Finances</h1></div>
+    <div id="menuSection" class="section" style="display:none;"><h2>Menu Management</h2><p>📌 You can add/manage food items here.</p></div>
+    <div id="riderSection" class="section" style="display:none;"><h2>Rider Management</h2><p>📌 Assign riders and manage their details.</p></div>
+    <div id="financesSection" class="section" style="display:none;"><h2>Finances</h2><p>📌 Track income and expenses.</p></div>
   </div>
 
-  <script>
-    function showSection(sectionId) {
-      document.querySelectorAll('.content-section').forEach(sec => sec.classList.remove('active'));
-      document.getElementById(sectionId).classList.add('active');
+  <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore-compat.js"></script>
+<script>
+  const firebaseConfig = {
+    apiKey: "AIzaSyDs1uz_93tgOtQ-KuFY7RgYVjb_Qg2TQWk",
+    authDomain: "soft-eng-2adc3.firebaseapp.com",
+    projectId: "soft-eng-2adc3",
+    storageBucket: "soft-eng-2adc3.appspot.com",
+    messagingSenderId: "753681428071",
+    appId: "1:753681428071:web:a097c5570abf0a7358aec2"
+  };
 
-      if (event.target.tagName === "A") {
-        document.querySelectorAll('.sidebar a').forEach(link => link.classList.remove('active'));
-        event.target.classList.add('active');
+  firebase.initializeApp(firebaseConfig);
+  const auth = firebase.auth();
+  const db = firebase.firestore();
+
+  const ordersList = document.getElementById("ordersList");
+  const pendingList = document.getElementById("pendingList");
+  const historyList = document.getElementById("historyList");
+
+  function showSection(id) {
+    document.querySelectorAll('.section').forEach(s => s.style.display = 'none');
+    document.getElementById(id + 'Section').style.display = 'block';
+    document.querySelectorAll('.sidebar a').forEach(a => a.classList.remove('active'));
+    document.querySelector(`.sidebar a[onclick="showSection('${id}')"]`)?.classList.add('active');
+  }
+
+  async function getRiderOptions() {
+    try {
+      const snap = await db.collection("riders").get();
+      return snap.docs.map(d => {
+        const data = d.data();
+        const id = d.id;
+        return `<option value="${id}">${data.name || data.email || 'Unnamed Rider'}</option>`;
+      }).join("");
+    } catch (err) {
+      console.error("Failed to load riders:", err);
+      return "";
+    }
+  }
+
+  async function loadOrders() {
+    try {
+      db.collection("orders").orderBy("createdAt", "desc").onSnapshot(async snapshot => {
+        ordersList.innerHTML = "";
+        pendingList.innerHTML = "";
+        historyList.innerHTML = "";
+
+        if (snapshot.empty) {
+          pendingList.innerHTML = "<p>No pending orders.</p>";
+          ordersList.innerHTML = "<p>No delivery orders.</p>";
+          historyList.innerHTML = "<p>No completed orders.</p>";
+          return;
+        }
+
+        const riderOptions = await getRiderOptions();
+
+        for (const doc of snapshot.docs) {
+          const order = doc.data() || {};
+          const id = doc.id;
+          const itemsArray = Array.isArray(order.items) ? order.items : [];
+          const itemsHtml = itemsArray.length
+            ? itemsArray.map(i => `<li>${i.name || 'Item'} (${i.quantity || 1}) - ₱${i.price || 0}</li>`).join("")
+            : "<li>No items listed</li>";
+
+          // PENDING
+          if (order.status === "pending") {
+            const card = document.createElement("div");
+            card.className = "order-card";
+            card.innerHTML = `
+              <p><strong>Order ID:</strong> ${id}</p>
+              <ul class="order-items">${itemsHtml}</ul>
+              <label>Assign Rider:</label>
+              <select id="rider-${id}">
+                <option value="">-- Select Rider --</option>
+                ${riderOptions}
+              </select>
+              <button class="accept-btn" data-id="${id}">Accept & Assign</button>
+            `;
+            pendingList.appendChild(card);
+          }
+
+          // ASSIGNED
+          if (order.status === "assigned") {
+            const card = document.createElement("div");
+            card.className = "order-card";
+            card.innerHTML = `
+              <p><strong>Order ID:</strong> ${id}</p>
+              <ul class="order-items">${itemsHtml}</ul>
+              <p><strong>Assigned Rider:</strong> ${order.riderName || order.riderId || 'N/A'}</p>
+              <p><strong>Status:</strong> ${order.status}</p>
+            `;
+            ordersList.appendChild(card);
+          }
+
+          // DELIVERED
+          if (order.status === "delivered") {
+            const card = document.createElement("div");
+            card.className = "order-card";
+            card.innerHTML = `
+              <p><strong>Order ID:</strong> ${id}</p>
+              <ul class="order-items">${itemsHtml}</ul>
+              <p><strong>Rider:</strong> ${order.riderName || order.riderId || 'N/A'}</p>
+              <p><strong>Status:</strong> ✅ Completed</p>
+            `;
+            historyList.appendChild(card);
+          }
+        }
+
+        document.querySelectorAll(".accept-btn").forEach(btn => {
+          btn.removeEventListener("click", acceptButtonHandler);
+          btn.addEventListener("click", acceptButtonHandler);
+        });
+      }, err => {
+        console.error("Orders onSnapshot error:", err);
+        pendingList.innerHTML = "<p>Error loading orders. See console.</p>";
+      });
+    } catch (err) {
+      console.error("Failed to initialize orders listener:", err);
+    }
+  }
+
+  async function acceptButtonHandler(e) {
+    const id = e.currentTarget.getAttribute("data-id");
+    const select = document.getElementById(`rider-${id}`);
+    if (!select) return alert("Rider select not found.");
+    const riderId = select.value;
+    const riderName = select.options[select.selectedIndex]?.text || "";
+    if (!riderId) return alert("Select a rider first.");
+
+    try {
+      const riderDoc = await db.collection("riders").doc(riderId).get();
+      if (!riderDoc.exists) {
+        alert("⚠️ The selected rider document was not found in Firestore!");
+        return;
       }
+
+      const riderData = riderDoc.data();
+      await db.collection("orders").doc(id).update({
+        status: "assigned",
+        riderId: riderDoc.id,
+        riderName: riderData.name || riderData.email || "Unnamed Rider",
+        assignedAt: firebase.firestore.FieldValue.serverTimestamp(),
+      });
+
+      alert("✅ Order assigned successfully!");
+    } catch (err) {
+      console.error("Failed to assign order:", err);
+      alert("❌ Failed to assign order. See console for details.");
     }
+  }
 
-    function toggleAssignRider(e) {
-      const panel = document.getElementById("assignRiderPanel");
-      const row = e.target.closest(".delivery-item").getBoundingClientRect();
-      const main = document.querySelector(".main").getBoundingClientRect();
-      panel.style.top = (row.top - main.top) + "px";
-      panel.style.display = "block";
-
-      document.addEventListener("click", function handler(ev) {
-        if (!panel.contains(ev.target) && !ev.target.classList.contains("motor-btn")) {
-          panel.style.display = "none";
-          document.removeEventListener("click", handler);
-        }
+  // ✅ LOGOUT WITH CONFIRMATION & history blocking
+  function logout() {
+    if (confirm("Are you sure you want to log out?")) {
+      auth.signOut().then(() => {
+        // Use replace to prevent going back with back button
+        location.replace("login.html");
       });
     }
-    function closeAssignRider() { document.getElementById("assignRiderPanel").style.display = "none"; }
+  }
 
-    function toggleOrderSummary(e) {
-      const panel = document.getElementById("orderSummaryPanel");
-      const row = e.target.closest(".pending-item").getBoundingClientRect();
-      const main = document.querySelector(".main").getBoundingClientRect();
-      panel.style.top = (row.top - main.top) + "px";
-      panel.style.display = "block";
-
-      document.addEventListener("click", function handler(ev) {
-        if (!panel.contains(ev.target) && !ev.target.classList.contains("arrow-btn")) {
-          panel.style.display = "none";
-          document.removeEventListener("click", handler);
-        }
-      });
+  // ✅ AUTH CHECK + block back after logout
+  auth.onAuthStateChanged(user => {
+    console.log("Admin auth state:", user && user.uid);
+    if (user) {
+      loadOrders();
+    } else {
+      // If not logged in, redirect to login page
+      location.replace("login.html");
     }
+  });
 
-    function toggleCompletedSummary(e) {
-      const panel = document.getElementById("orderSummaryPanel");
-      const row = e.target.closest(".completed-item").getBoundingClientRect();
-      const main = document.querySelector(".main").getBoundingClientRect();
-      panel.style.top = (row.top - main.top) + "px";
-      panel.style.display = "block";
+  // ✅ Prevent showing cached dashboard on back/forward nav
+  if (performance.getEntriesByType("navigation")[0]?.type === "back_forward") {
+    location.reload();
+  }
+</script>
 
-      document.addEventListener("click", function handler(ev) {
-        if (!panel.contains(ev.target) && !ev.target.classList.contains("arrow-btn")) {
-          panel.style.display = "none";
-          document.removeEventListener("click", handler);
-        }
-      });
-    }
 
-    function closeOrderSummary() { document.getElementById("orderSummaryPanel").style.display = "none"; }
 
-    /* Customer Info Popup */
-    function showCustomerInfo() {
-      const panel = document.getElementById("customerInfoPanel");
-      panel.style.display = "block";
-
-      document.addEventListener("click", function handler(ev) {
-        if (!panel.contains(ev.target) && ev.target.innerText !== "View") {
-          panel.style.display = "none";
-          document.removeEventListener("click", handler);
-        }
-      });
-    }
-    function closeCustomerInfo() {
-      document.getElementById("customerInfoPanel").style.display = "none";
-    }
-
-    /* Add Product Popup */
-    function openAddProduct() {
-      const panel = document.getElementById("addProductPopup");
-      panel.style.display = "block";
-    }
-    function closeAddProduct() {
-      document.getElementById("addProductPopup").style.display = "none";
-    }
-  </script>
 </body>
 </html>
