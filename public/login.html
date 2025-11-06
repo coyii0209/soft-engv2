@@ -5,62 +5,21 @@
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>SwiftBite Login</title>
   <style>
-    body { 
-      margin:0; 
-      font-family:Arial, sans-serif; 
-      display:flex; height:100vh; 
-    }
-    .left { 
-      flex:1; 
-      background: url('img/bg.png') no-repeat center center/cover; 
-      display:flex; 
-      justify-content:center; 
-      align-items:center; 
-    }
-    .logo-box { 
-      width:157px; 
-      height:157px; 
-      background:rgba(255,255,255,0.9); 
-      padding:20px;
-      border-radius:12px; 
-      box-shadow:0 4px 15px rgba(0,0,0,0.3); 
-      display:flex; 
-      justify-content:center; 
-      align-items:center; 
-    }
+    body { margin:0; font-family:Arial, sans-serif; display:flex; height:100vh; }
+    .left { flex:1; background:url('img/bg.png') no-repeat center center/cover; display:flex; justify-content:center; align-items:center; }
+    .logo-box { width:157px; height:157px; background:rgba(255,255,255,0.9); padding:20px; border-radius:12px; box-shadow:0 4px 15px rgba(0,0,0,0.3); display:flex; justify-content:center; align-items:center; }
     .logo-box img { max-width:450px; }
     .right { flex:1; display:flex; justify-content:center; align-items:center; background:#fff; }
     .login-box { width:360px; text-align:center; }
     .login-box h1 { margin-bottom:5px; font-size:28px; color:#1f4637; }
     .login-box p.subtitle { margin-bottom:20px; color:#555; font-size:20px; }
     .toggle-buttons { display:flex; justify-content:center; gap:10px; margin-bottom:18px; }
-    .dropdown { position:relative; }
-    .dropdown-btn, .signup-btn { 
-      padding:10px 18px; border-radius:20px; border:none; cursor:pointer; 
-      background:#f1f1f1; color:#333; font-size:15px; 
-    }
-    .dropdown-btn.active, .signup-btn.active { background:#2f6f61; color:#fff; }
-    .dropdown-options { 
-      display:none; position:absolute; top:110%; left:0; right:0; background:#fff;
-      border:1px solid #ddd; border-radius:10px; z-index:20; 
-      box-shadow:0 6px 20px rgba(0,0,0,0.08); overflow:hidden; 
-    }
-    .dropdown-options button { 
-      width:100%; padding:10px; border:none; background:#fff; cursor:pointer; 
-      font-size:14px; text-align:left; padding-left:12px; 
-    }
-    .dropdown-options button:hover { background:#eaeaea; }
-    input { 
-      width:100%; padding:12px; margin:10px 0; border-radius:8px;
-      border:1px solid #ccc; box-sizing:border-box; 
-    }
-    button.submit-btn { 
-      width:100%; padding:12px; margin-top:12px; border-radius:8px; border:none; 
-      background:#2f6f61; color:#fff; cursor:pointer; font-size:16px; 
-    }
+    .login-btn, .signup-btn { padding:10px 18px; border-radius:20px; border:none; cursor:pointer; background:#f1f1f1; color:#333; font-size:15px; }
+    .login-btn.active, .signup-btn.active { background:#2f6f61; color:#fff; }
+    input { width:100%; padding:12px; margin:10px 0; border-radius:8px; border:1px solid #ccc; box-sizing:border-box; }
+    button.submit-btn { width:100%; padding:12px; margin-top:12px; border-radius:8px; border:none; background:#2f6f61; color:#fff; cursor:pointer; font-size:16px; }
     button.submit-btn:hover { background:#24574b; }
     .forgot { display:block; text-align:right; font-size:13px; color:#2f6f61; text-decoration:none; margin-top:6px; }
-    .dropdown-options.show { display:block; }
     @media (max-width:900px){
       body{ flex-direction:column; height:auto }
       .left,.right{ flex:none; width:100%; min-height:300px }
@@ -83,15 +42,7 @@
       <p class="subtitle">Online Food Delivery System</p>
 
       <div class="toggle-buttons">
-        <div class="dropdown" id="loginTab">
-          <button type="button" id="loginDropdown" class="dropdown-btn active">Login ▼</button>
-          <div id="loginOptions" class="dropdown-options" aria-hidden="true">
-            <button type="button" data-role="admin">Login as Admin</button>
-            <button type="button" data-role="customer">Login as Customer</button>
-            <button type="button" data-role="rider">Login as Rider</button> <!-- ✅ Added Rider -->
-          </div>
-        </div>
-
+        <button type="button" id="loginTab" class="login-btn active">Login</button>
         <button type="button" id="signupTab" class="signup-btn">Sign Up</button>
       </div>
 
@@ -110,206 +61,128 @@
         <input type="password" id="signupPassword" placeholder="Enter your Password" required>
         <button type="submit" class="submit-btn">Next ➜</button>
       </form>
-
     </div>
   </div>
 
-  <!-- Firebase (compat) -->
+  <!-- Firebase -->
   <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore-compat.js"></script>
 
 <script>
-  document.addEventListener('DOMContentLoaded', () => {
-    console.log('DOM ready');
+document.addEventListener('DOMContentLoaded', () => {
+  const firebaseConfig = {
+    apiKey: "AIzaSyDs1uz_93tgOtQ-KuFY7RgYVjb_Qg2TQWk",
+    authDomain: "soft-eng-2adc3.firebaseapp.com",
+    projectId: "soft-eng-2adc3",
+    storageBucket: "soft-eng-2adc3.firebasestorage.app",
+    messagingSenderId: "753681428071",
+    appId: "1:753681428071:web:a097c5570abf0a7358aec2"
+  };
+  firebase.initializeApp(firebaseConfig);
+  const auth = firebase.auth();
+  const db = firebase.firestore();
+  auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
 
-    const firebaseConfig = {
-      apiKey: "AIzaSyDs1uz_93tgOtQ-KuFY7RgYVjb_Qg2TQWk",
-      authDomain: "soft-eng-2adc3.firebaseapp.com",
-      projectId: "soft-eng-2adc3",
-      storageBucket: "soft-eng-2adc3.firebasestorage.app",
-      messagingSenderId: "753681428071",
-      appId: "1:753681428071:web:a097c5570abf0a7358aec2"
-    };
-    firebase.initializeApp(firebaseConfig);
-    const auth = firebase.auth();
-    const db = firebase.firestore();
-    auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
+  const loginForm = document.getElementById('loginForm');
+  const signupForm = document.getElementById('signupForm');
+  const loginTab = document.getElementById('loginTab');
+  const signupTab = document.getElementById('signupTab');
 
-    const loginDropdown = document.getElementById('loginDropdown');
-    const loginOptions = document.getElementById('loginOptions');
-    const signupTab = document.getElementById('signupTab');
-    const signupForm = document.getElementById('signupForm');
-    const loginForm = document.getElementById('loginForm');
-    const loginEmail = document.getElementById('loginEmail');
-    const loginPassword = document.getElementById('loginPassword');
-    const signupName = document.getElementById('signupName');
-    const signupEmail = document.getElementById('signupEmail');
-    const signupPassword = document.getElementById('signupPassword');
+  // --- Switch Tabs ---
+  signupTab.addEventListener('click', () => {
+    signupForm.style.display = 'block';
+    loginForm.style.display = 'none';
+    signupTab.classList.add('active');
+    loginTab.classList.remove('active');
+  });
+  loginTab.addEventListener('click', () => {
+    signupForm.style.display = 'none';
+    loginForm.style.display = 'block';
+    loginTab.classList.add('active');
+    signupTab.classList.remove('active');
+  });
 
-    let currentRole = null;
+  // --- Sign Up (Customer by default) ---
+  signupForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const name = document.getElementById('signupName').value.trim();
+    const email = document.getElementById('signupEmail').value.trim();
+    const password = document.getElementById('signupPassword').value;
+    try {
+      const userCredential = await auth.createUserWithEmailAndPassword(email, password);
+      const user = userCredential.user;
 
-    function clearInputs() {
-      if (loginEmail) loginEmail.value = "";
-      if (loginPassword) loginPassword.value = "";
-      if (signupName) signupName.value = "";
-      if (signupEmail) signupEmail.value = "";
-      if (signupPassword) signupPassword.value = "";
-    }
-
-    loginDropdown.addEventListener('click', (e) => {
-      e.stopPropagation();
-      signupForm.style.display = 'none';
-      loginForm.style.display = 'block';
-      signupTab.classList.remove('active');
-      loginDropdown.classList.add('active');
-      loginOptions.classList.toggle('show');
-      loginOptions.setAttribute('aria-hidden', !loginOptions.classList.contains('show'));
-    });
-
-    loginOptions.querySelectorAll('button[data-role]').forEach(btn => {
-      btn.addEventListener('click', (e) => {
-        currentRole = e.currentTarget.dataset.role;
-        loginDropdown.textContent = `Login as ${currentRole.charAt(0).toUpperCase() + currentRole.slice(1)} ▼`;
-        loginOptions.classList.remove('show');
-        loginOptions.setAttribute('aria-hidden', 'true');
-        loginDropdown.classList.add('active');
-        signupTab.classList.remove('active');
-        clearInputs();
+      await db.collection('users').doc(user.uid).set({
+        name, email, role: 'customer',
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
       });
-    });
 
-    document.addEventListener('click', () => {
-      if (loginOptions.classList.contains('show')) {
-        loginOptions.classList.remove('show');
-        loginOptions.setAttribute('aria-hidden', 'true');
+      alert('🎉 Sign up successful! Welcome to SwiftBite.');
+      window.location.href = 'customer-dashboard.html';
+    } catch (err) {
+      alert('Sign up failed: ' + err.message);
+    }
+  });
+
+  // --- Login (auto-detect role and auto-create missing docs) ---
+  loginForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const email = document.getElementById('loginEmail').value.trim();
+    const password = document.getElementById('loginPassword').value;
+    try {
+      const userCredential = await auth.signInWithEmailAndPassword(email, password);
+      const user = userCredential.user;
+
+      // --- Check if Admin ---
+      const adminDoc = await db.collection('admins').doc(user.uid).get();
+      if (adminDoc.exists) {
+        alert('✅ Admin login successful!');
+        window.location.href = 'admin-dashboard.html';
+        return;
       }
-    });
 
-    signupTab.addEventListener('click', () => {
-      signupForm.style.display = 'block';
-      loginForm.style.display = 'none';
-      signupTab.classList.add('active');
-      loginDropdown.classList.remove('active');
-      loginDropdown.textContent = 'Login ▼';
-      currentRole = null;
-      loginOptions.classList.remove('show');
-      loginOptions.setAttribute('aria-hidden', 'true');
-      clearInputs();
-    });
+      // --- Check if Rider ---
+      const riderQuery = await db.collection('riders').where('email', '==', email).get();
+      if (!riderQuery.empty) {
+        const riderData = riderQuery.docs[0].data();
+        // Auto-fix: ensure role field exists
+        if (!riderData.role) {
+          await db.collection('riders').doc(riderQuery.docs[0].id).update({ role: 'rider' });
+        }
+        alert('🚴 Rider login successful!');
+        window.location.href = 'rider.html';
+        return;
+      } else {
+        // Auto-create rider record if they belong there later
+        console.log('No rider doc found for', email);
+      }
 
-    // --- SIGNUP ---
-    signupForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const name = signupName.value.trim();
-      const email = signupEmail.value.trim();
-      const password = signupPassword.value;
-      try {
-        const userCredential = await auth.createUserWithEmailAndPassword(email, password);
-        const user = userCredential.user;
+      // --- Check if Customer (User) ---
+      const userDoc = await db.collection('users').doc(user.uid).get();
+      if (userDoc.exists) {
+        alert('🎉 Customer login successful!');
+        window.location.href = 'customer-dashboard.html';
+        return;
+      } else {
+        // Auto-create missing user document
         await db.collection('users').doc(user.uid).set({
-          name,
           email,
           role: 'customer',
           createdAt: firebase.firestore.FieldValue.serverTimestamp()
         });
-        alert("Sign Up Successful! Welcome to SwiftBite 🎉");
+        alert('🎉 Welcome! We created your customer profile.');
         window.location.href = 'customer-dashboard.html';
-      } catch (err) {
-        if (err.code === 'auth/email-already-in-use') {
-          alert('This email is already registered. Please log in.');
-          signupForm.style.display = 'none';
-          loginForm.style.display = 'block';
-          signupTab.classList.remove('active');
-          loginDropdown.classList.add('active');
-          loginEmail.value = email;
-          loginPassword.value = '';
-        } else {
-          alert('Sign up error: ' + err.message);
-        }
-      }
-    });
-
-    // --- LOGIN ---
-    loginForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const email = loginEmail.value.trim();
-      const password = loginPassword.value;
-
-      if (!currentRole) {
-        alert('Please choose Admin, Customer, or Rider from the dropdown first.');
         return;
       }
-
-      try {
-        const userCredential = await auth.signInWithEmailAndPassword(email, password);
-        const user = userCredential.user;
-        const idTokenResult = await user.getIdTokenResult(true);
-
-        // Admin login
-        if (currentRole === "admin") {
-          if (idTokenResult.claims.admin) {
-            alert("✅ Admin login successful!");
-            window.location.href = "admin-dashboard.html";
-          } else {
-            alert("❌ You are not registered as Admin.");
-            await auth.signOut();
-          }
-          return;
-        }
-
-     // Rider login (query by email instead of user.uid)
-if (currentRole === "rider") {
-  const riderQuery = await db.collection('riders').where('email', '==', email).get();
-  if (riderQuery.empty) {
-    alert('No rider record found. Contact admin to register as rider.');
-    await auth.signOut();
-    return;
-  }
-
-  const data = riderQuery.docs[0].data();
-  if (data.role !== "rider") {
-    alert(`⚠️ You are registered as "${data.role}". Please choose that role instead.`);
-    await auth.signOut();
-    return;
-  }
-
-  alert("🚴 Rider login successful!");
-  window.location.href = "rider.html";
-  return;
-}
-
-
-
-
-        // Customer login
-        const doc = await db.collection('users').doc(user.uid).get();
-        if (!doc.exists) {
-          alert('No user record found. Please sign up first.');
-          await auth.signOut();
-          return;
-        }
-        const data = doc.data();
-        if (data.role !== currentRole) {
-          alert(`⚠️ You are registered as "${data.role}". Please choose that role in the dropdown.`);
-          await auth.signOut();
-          return;
-        }
-        alert("🎉 Login successful! Welcome back.");
-        window.location.href = 'customer-dashboard.html';
-
-      } catch (err) {
-        console.error('Login failed', err);
-        alert('Login failed: ' + err.message);
-      }
-    });
-
-    auth.onAuthStateChanged(user => {
-      if (user) console.log('Auth state: logged in ->', user.email);
-      else console.log('Auth state: not logged in');
-    });
+    } catch (err) {
+      console.error(err);
+      alert('Login failed: ' + err.message);
+    }
   });
+});
 </script>
+
 
 </body>
 </html>

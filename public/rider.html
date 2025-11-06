@@ -77,6 +77,7 @@
   <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore-compat.js"></script>
+
 <script>
   const firebaseConfig = {
     apiKey: "AIzaSyDs1uz_93tgOtQ-KuFY7RgYVjb_Qg2TQWk",
@@ -91,12 +92,17 @@
   const db = firebase.firestore();
   const riderOrders = document.getElementById('riderOrders');
 
-  function renderOrderCard(doc){
+  function renderOrderCard(doc) {
     const order = doc.data() || {};
     const id = doc.id;
-    const card = document.createElement('div'); card.className='order-card';
+    const status = (order.status || '').trim().toLowerCase(); // ✅ normalize status
+    const card = document.createElement('div');
+    card.className = 'order-card';
+
     const itemsArray = Array.isArray(order.items) ? order.items : [];
-    const itemsHtml = itemsArray.length ? itemsArray.map(i=>`<li>${i.name||'Item'} (${i.quantity||1}) - ₱${i.price||0}</li>`).join('') : '<li>No items listed</li>';
+    const itemsHtml = itemsArray.length
+      ? itemsArray.map(i => `<li>${i.name || 'Item'} (${i.quantity || 1}) - ₱${i.price || 0}</li>`).join('')
+      : '<li>No items listed</li>';
 
     card.innerHTML = `
       <p><strong>Order ID:</strong> ${id}</p>
@@ -105,24 +111,32 @@
       <p><strong>Status:</strong> ${order.status || 'unknown'}</p>
     `;
 
-    if(order.status === 'delivered'){
-      const p = document.createElement('p'); p.textContent = '✅ Delivered'; card.appendChild(p);
+    console.log('Rendering order:', id, 'status =', status); // ✅ debug log
+
+    if (status === 'delivered') {
+      const p = document.createElement('p');
+      p.textContent = '✅ Delivered';
+      card.appendChild(p);
     } else {
-      const btn = document.createElement('button'); btn.className='deliver-btn'; btn.textContent='Mark as Delivered';
-      btn.addEventListener('click', async ()=>{
-        if(!confirm('Mark this order as delivered?')) return;
-        btn.disabled = true; btn.textContent = 'Updating...';
-        try{
+      const btn = document.createElement('button');
+      btn.className = 'deliver-btn';
+      btn.textContent = 'Mark as Delivered';
+      btn.addEventListener('click', async () => {
+        if (!confirm('Mark this order as delivered?')) return;
+        btn.disabled = true;
+        btn.textContent = 'Updating...';
+        try {
           await db.collection('orders').doc(id).update({
             status: 'delivered',
             deliveredAt: firebase.firestore.FieldValue.serverTimestamp()
           });
           btn.textContent = '✅ Delivered';
           alert('✅ Order marked as delivered!');
-        }catch(err){
+        } catch (err) {
           console.error('Error updating order:', err);
           alert('Failed to update order. Check console for details.');
-          btn.disabled = false; btn.textContent = 'Mark as Delivered';
+          btn.disabled = false;
+          btn.textContent = 'Mark as Delivered';
         }
       });
       card.appendChild(btn);
@@ -130,24 +144,30 @@
     return card;
   }
 
-  function loadRiderOrders(uid){
+  function loadRiderOrders(uid) {
     console.log('Listening for orders assigned to uid:', uid);
-    db.collection('orders').where('riderId','==',uid).orderBy('createdAt','desc').onSnapshot(snapshot=>{
-      console.log('Rider orders snapshot count:', snapshot.size);
-      riderOrders.innerHTML = '';
-      if(snapshot.empty){ riderOrders.innerHTML = '<p>No assigned orders yet.</p>'; return; }
-      snapshot.forEach(doc=>{
-        try{
-          const card = renderOrderCard(doc);
-          riderOrders.appendChild(card);
-        }catch(err){
-          console.error('Render error for doc', doc.id, err);
+    db.collection('orders')
+      .where('riderId', '==', uid.trim()) // ✅ trim to prevent space mismatches
+      .orderBy('createdAt', 'desc')
+      .onSnapshot(snapshot => {
+        console.log('Rider orders snapshot count:', snapshot.size);
+        riderOrders.innerHTML = '';
+        if (snapshot.empty) {
+          riderOrders.innerHTML = '<p>No assigned orders yet.</p>';
+          return;
         }
+        snapshot.forEach(doc => {
+          try {
+            const card = renderOrderCard(doc);
+            riderOrders.appendChild(card);
+          } catch (err) {
+            console.error('Render error for doc', doc.id, err);
+          }
+        });
+      }, err => {
+        console.error('Rider orders onSnapshot error:', err);
+        riderOrders.innerHTML = '<p>Error loading orders. See console.</p>';
       });
-    }, err=>{
-      console.error('Rider orders onSnapshot error:', err);
-      riderOrders.innerHTML = '<p>Error loading orders. See console.</p>';
-    });
   }
 
   function logout() {
@@ -162,8 +182,6 @@
   auth.onAuthStateChanged(user => {
     if (user) {
       // User is signed in
-
-      // Protect this page from going back after logout
       window.history.pushState(null, null, window.location.href);
       window.addEventListener('popstate', function(event) {
         window.history.pushState(null, null, window.location.href);
@@ -176,6 +194,7 @@
     }
   });
 </script>
+
 
 
 
