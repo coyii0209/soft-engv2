@@ -67,7 +67,7 @@
       background: #c0392b;
     }
 
-    /* Dashboard cards (with preview lists) */
+    /* Dashboard cards & general cards */
     .cards {
       display: flex;
       gap: 30px;
@@ -78,7 +78,6 @@
       flex: 1 1 300px;
       min-width: 320px;
       max-width: 420px;
-      height: 300px; /* Taller for content preview */
       background: white;
       padding: 22px;
       border-radius: 16px;
@@ -107,7 +106,6 @@
       font-size: 15px;
     }
 
-    /* Scrollable preview list inside cards */
     .card .preview {
       margin-top: 6px;
       background: #fbfbfb;
@@ -133,21 +131,14 @@
       font-size: 12px;
       margin-top: 3px;
     }
-    .card .preview::-webkit-scrollbar {
-      width: 7px;
-    }
-    .card .preview::-webkit-scrollbar-thumb {
-      background: #ddd;
-      border-radius: 4px;
-    }
 
-    /* Orders list */
     .orders-container {
       background: white;
       border-radius: 10px;
       padding: 20px;
       box-shadow: 0 4px 8px rgba(0,0,0,0.08);
     }
+
     .order-card {
       border: 1px solid #eee;
       border-radius: 8px;
@@ -155,13 +146,7 @@
       margin-bottom: 20px;
       background: #fff;
     }
-    .order-items {
-      margin-top: 10px;
-      padding-left: 20px;
-    }
-    .order-items li {
-      margin-bottom: 5px;
-    }
+
     .accept-btn {
       background: #2ecc71;
       color: white;
@@ -170,15 +155,11 @@
       padding: 6px 12px;
       cursor: pointer;
     }
+
     .accept-btn:hover {
       background: #27ae60;
     }
-    select {
-      padding: 5px;
-      margin-left: 8px;
-    }
 
-    /* Back button style */
     .back-btn {
       display: inline-flex;
       align-items: center;
@@ -197,9 +178,8 @@
       background: #0f4e35;
     }
 
-    /* Small screens */
     @media (max-width: 900px) {
-      .card { max-width: 95%; min-width: 0; height: 280px; }
+      .card { max-width: 95%; min-width: 0; }
     }
     @media (max-width: 768px) {
       .cards {
@@ -209,12 +189,12 @@
       .card {
         width: 92%;
         max-width: none;
-        height: auto;
       }
     }
   </style>
 </head>
 <body>
+
   <div class="sidebar">
     <h2>SwiftBite</h2>
     <a href="#" class="active" onclick="showSection('dashboard')"><i class="fa fa-home"></i> Dashboard</a>
@@ -223,297 +203,550 @@
     <a href="#" onclick="showSection('finances')"><i class="fa fa-coins"></i> Finances</a>
   </div>
 
-<!-- ====== DASHBOARD  ====== -->
   <div class="main">
     <header>
       <h1>Admin Dashboard</h1>
       <button onclick="logout()">Logout</button>
     </header>
 
+    <!-- DASHBOARD -->
     <div id="dashboardSection" class="section">
       <div class="cards">
         <div class="card" onclick="showSection('pending')">
           <h3>Pending Orders</h3>
           <p>Orders placed by customers</p>
-          <ul class="preview" id="previewPending">
-            <li>Loading...</li>
-          </ul>
+          <ul class="preview" id="previewPending"><li>Loading...</li></ul>
         </div>
-
         <div class="card" onclick="showSection('delivery')">
           <h3>Delivery</h3>
           <p>Accepted & active orders</p>
-          <ul class="preview" id="previewDelivery">
-            <li>Loading...</li>
-          </ul>
+          <ul class="preview" id="previewDelivery"><li>Loading...</li></ul>
         </div>
-
         <div class="card" onclick="showSection('history')">
           <h3>Orders History</h3>
           <p>Past completed orders</p>
-          <ul class="preview" id="previewHistory">
-            <li>Loading...</li>
-          </ul>
+          <ul class="preview" id="previewHistory"><li>Loading...</li></ul>
         </div>
       </div>
     </div>
 
+    <!-- Pending Orders -->
     <div id="pendingSection" class="section" style="display:none;">
       <h2><span class="back-btn" onclick="showSection('dashboard')">&#x276E;</span> Pending Orders</h2>
       <div class="orders-container" id="pendingList">Loading pending orders...</div>
     </div>
 
+    <!-- Delivery Orders -->
     <div id="deliverySection" class="section" style="display:none;">
       <h2><span class="back-btn" onclick="showSection('dashboard')">&#x276E;</span> Delivery Orders</h2>
       <div class="orders-container" id="ordersList">Loading delivery orders...</div>
     </div>
 
+    <!-- Orders History -->
     <div id="historySection" class="section" style="display:none;">
       <h2><span class="back-btn" onclick="showSection('dashboard')">&#x276E;</span> Orders History</h2>
       <div class="orders-container" id="historyList">No past orders yet.</div>
     </div>
-   </header>
-<!-- ====== MENU SECTION  ====== -->
-    <div id="menuSection" class="section" style="display:none;"><h2>Menu Management</h2><p>📌 Add/manage food items here.</p></div>
-    <div id="riderSection" class="section" style="display:none;"><h2>Rider Management</h2><p>📌 Assign riders and manage their details.</p></div>
-    <div id="financesSection" class="section" style="display:none;"><h2>Finances</h2><p>📌 Track income and expenses.</p></div>
+
+    <!-- MENU SECTION -->
+    <div id="menuSection" class="section" style="display:none;">
+      <h2>Menu Management</h2>
+
+      <div style="margin-bottom:20px;">
+        <input type="text" id="newRestaurantName" placeholder="New Restaurant Name" />
+        <button onclick="addRestaurant()">Add Restaurant</button>
+      </div>
+
+      <div id="restaurantList" class="cards"></div>
+    </div>
+
+    <!-- RIDER SECTION -->
+	<div id="riderSection" class="section" style="display:none;">
+	  <h2>Rider Management</h2>
+	  <div style="margin-bottom: 20px;">
+		<input type="text" id="newRiderName" placeholder="Rider Name" />
+		<input type="text" id="newRiderEmail" placeholder="Rider Email" />
+		<button onclick="addRider()">Add Rider</button>
+	  </div>
+
+	  <table id="riderList" style="width:100%; border-collapse: collapse; background: white;">
+		<thead>
+		  <tr style="background: #176d4a; color: white;">
+			<th style="padding: 8px; text-align:left;">Name</th>
+			<th style="padding: 8px; text-align:left;">Email</th>
+			<th style="padding: 8px;">Actions</th>
+		  </tr>
+		</thead>
+		<tbody></tbody>
+	  </table>
+	</div>
+
+
+    <div id="financesSection" class="section" style="display:none;">
+      <h2>Finances</h2>
+      <p>📌 Track income and expenses.</p>
+    </div>
   </div>
 
+  <!-- Firebase -->
   <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore-compat.js"></script>
- <script>
-  const firebaseConfig = {
-    apiKey: "AIzaSyDs1uz_93tgOtQ-KuFY7RgYVjb_Qg2TQWk",
-    authDomain: "soft-eng-2adc3.firebaseapp.com",
-    projectId: "soft-eng-2adc3",
-    storageBucket: "soft-eng-2adc3.appspot.com",
-    messagingSenderId: "753681428071",
-    appId: "1:753681428071:web:a097c5570abf0a7358aec2"
-  };
 
-  firebase.initializeApp(firebaseConfig);
-  const auth = firebase.auth();
-  const db = firebase.firestore();
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyDs1uz_93tgOtQ-KuFY7RgYVjb_Qg2TQWk",
+      authDomain: "soft-eng-2adc3.firebaseapp.com",
+      projectId: "soft-eng-2adc3",
+      storageBucket: "soft-eng-2adc3.appspot.com",
+      messagingSenderId: "753681428071",
+      appId: "1:753681428071:web:a097c5570abf0a7358aec2"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.firestore();
 
-  const ordersList = document.getElementById("ordersList");
-  const pendingList = document.getElementById("pendingList");
-  const historyList = document.getElementById("historyList");
+    /* -----------------------------------
+      FIXED SECTION (RIDER AUTO-LOAD)
+    ----------------------------------- */
+    function showSection(id) {
+      document.querySelectorAll(".section").forEach(s => s.style.display = "none");
+      document.getElementById(id + "Section").style.display = "block";
 
-  const previewPending = document.getElementById("previewPending");
-  const previewDelivery = document.getElementById("previewDelivery");
-  const previewHistory = document.getElementById("previewHistory");
+      document.querySelectorAll(".sidebar a").forEach(a => a.classList.remove("active"));
+      const selector = `.sidebar a[onclick="showSection('${id}')"]`;
+      document.querySelector(selector)?.classList.add("active");
 
-  function showSection(id) {
-    document.querySelectorAll(".section").forEach(s => s.style.display = "none");
-    const el = document.getElementById(id + "Section");
-    if (el) el.style.display = "block";
-    document.querySelectorAll(".sidebar a").forEach(a => a.classList.remove("active"));
-    const selector = `.sidebar a[onclick="showSection('${id}')"]`;
-    document.querySelector(selector)?.classList.add("active");
-    document.querySelector(".main")?.scrollTo({ top: 0, behavior: "smooth" });
-  }
+      // 🔥 FIX: Load riders only when rider section is opened
+      if (id === "rider") {
+        loadRiders();
+      }
 
-  async function getRiderOptions() {
-    try {
-      const snap = await db.collection("riders").get();
-      return snap.docs
-        .map(d => {
-          const data = d.data();
-          return `<option value="${d.id}">${data.name || data.email || "Unnamed Rider"}</option>`;
-        })
-        .join("");
-    } catch (err) {
-      console.error("Failed to load riders:", err);
-      return "";
+      document.querySelector(".main")?.scrollTo({ top: 0, behavior: "smooth" });
     }
+    /* ----------------------------------- */
+
+    function logout() {
+	  if (confirm("Are you sure you want to log out?")) {
+		auth
+		  .signOut()
+		  .then(() => (window.location.href = "login.html"))
+		  .catch(console.error);
+	  }
+	}
+
+
+    function formatDate(ts){
+      if(!ts) return "No date";
+      if(ts.toDate) return ts.toDate().toLocaleString();
+      if(typeof ts==="string") return ts;
+      return new Date(ts).toLocaleString();
+    }
+
+    /* R I D E R   M A N A G E M E N T */
+    const riderListDiv = document.getElementById("riderList");
+
+ async function loadRiders(){
+  const tbody = document.querySelector("#riderList tbody");
+  tbody.innerHTML = "<tr><td colspan='3'>Loading...</td></tr>";
+  try {
+    // Order by creation time ascending: oldest first, newest last
+    const snapshot = await db.collection("riders").orderBy("createdAt", "asc").get();
+
+    if(snapshot.empty){
+      tbody.innerHTML = "<tr><td colspan='3'>No riders yet.</td></tr>";
+      return;
+    }
+
+    tbody.innerHTML = "";
+
+    snapshot.docs.forEach(doc => {
+      const r = doc.data();
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td style="padding: 8px; border-bottom:1px solid #ddd;">${r.name}</td>
+        <td style="padding: 8px; border-bottom:1px solid #ddd;">${r.email}</td>
+        <td style="padding: 8px; border-bottom:1px solid #ddd; text-align:center;">
+          <button onclick="editRider('${doc.id}','${r.name}','${r.email}')">Edit</button>
+          <button onclick="deleteRider('${doc.id}')">Delete</button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+  } catch(e){
+    console.error(e);
+    tbody.innerHTML = "<tr><td colspan='3'>Error loading riders.</td></tr>";
   }
+}
 
-  function formatDate(ts) {
-    if (!ts) return "No date";
-    if (ts.toDate) return ts.toDate().toLocaleString();
-    if (typeof ts === "string") return ts;
-    return new Date(ts).toLocaleString();
-  }
-
-  async function loadOrders() {
-    try {
-      db.collection("orders")
-        .orderBy("createdAt", "desc")
-        .onSnapshot(snapshot => {
-          (async () => {
-            // Clear UI
-            ordersList.innerHTML = "";
-            pendingList.innerHTML = "";
-            historyList.innerHTML = "";
-            previewPending.innerHTML = "";
-            previewDelivery.innerHTML = "";
-            previewHistory.innerHTML = "";
-
-            if (snapshot.empty) {
-              pendingList.innerHTML = "<p>No pending orders.</p>";
-              ordersList.innerHTML = "<p>No active orders.</p>";
-              historyList.innerHTML = "<p>No completed orders.</p>";
-              previewPending.innerHTML = "<li>No pending</li>";
-              previewDelivery.innerHTML = "<li>No active</li>";
-              previewHistory.innerHTML = "<li>No completed</li>";
-              return;
-            }
-
-            const riderOptions = await getRiderOptions();
-            const previews = { pending: [], assigned: [], delivered: [] };
-
-            for (const doc of snapshot.docs) {
-              const order = doc.data() || {};
-              const id = doc.id;
-              const createdAt = formatDate(order.createdAt);
-
-              // --- Fetch customer info ---
-              let customer = { name: "Unknown", contact: "N/A", address: "N/A" };
-              if (order.userId) {
-                try {
-                  const userSnap = await db.collection("users").doc(order.userId).get();
-                  if (userSnap.exists) {
-                    const u = userSnap.data();
-                    customer = {
-                      name: u.name || "Unnamed",
-                      contact: u.contact || "No contact",
-                      address: u.address || "No address"
-                    };
-                  }
-                } catch (err) {
-                  console.warn("Failed to load user:", err);
-                }
-              }
-
-              const itemsArray = Array.isArray(order.items) ? order.items : [];
-              const itemsHtml = itemsArray.length
-                ? itemsArray
-                    .map(
-                      i =>
-                        `<li>${i.name || "Item"} (${i.quantity || 1}) - ₱${i.price || 0}</li>`
-                    )
-                    .join("")
-                : "<li>No items</li>";
-
-              const firstItem = itemsArray[0]?.name || "No items";
-              const shortLine = `<li><strong>${id.slice(0, 6)}</strong> — ${firstItem} <small>• ${createdAt}</small></li>`;
-
-              // --- Pending ---
-              if (order.status === "pending") {
-                const card = document.createElement("div");
-                card.className = "order-card clickable";
-                card.innerHTML = `
-                  <p><strong>Order ID:</strong> ${id}</p>
-                  <p><strong>Customer:</strong> ${customer.name}</p>
-                  <p><strong>Contact:</strong> ${customer.contact}</p>
-                  <p><strong>Address:</strong> ${customer.address}</p>
-                  <ul class="order-items">${itemsHtml}</ul>
-                  <label>Assign Rider:</label>
-                  <select id="rider-${id}">
-                    <option value="">-- Select Rider --</option>
-                    ${riderOptions}
-                  </select>
-                  <button class="accept-btn" data-id="${id}">Accept & Assign</button>
-                `;
-                pendingList.appendChild(card);
-                if (previews.pending.length < 6) previews.pending.push(shortLine);
-              }
-
-              // --- Assigned ---
-              if (order.status === "assigned") {
-                const card = document.createElement("div");
-                card.className = "order-card clickable";
-                card.innerHTML = `
-                  <p><strong>Order ID:</strong> ${id}</p>
-                  <p><strong>Customer:</strong> ${customer.name}</p>
-                  <p><strong>Contact:</strong> ${customer.contact}</p>
-                  <p><strong>Address:</strong> ${customer.address}</p>
-                  <ul class="order-items">${itemsHtml}</ul>
-                  <p><strong>Rider:</strong> ${order.riderName || order.riderId || "N/A"}</p>
-                  <p><strong>Status:</strong> ${order.status}</p>
-                `;
-                ordersList.appendChild(card);
-                if (previews.assigned.length < 6) previews.assigned.push(shortLine);
-              }
-
-              // --- Delivered ---
-              if (order.status === "delivered") {
-                const card = document.createElement("div");
-                card.className = "order-card clickable";
-                card.innerHTML = `
-                  <p><strong>Order ID:</strong> ${id}</p>
-                  <p><strong>Customer:</strong> ${customer.name}</p>
-                  <p><strong>Contact:</strong> ${customer.contact}</p>
-                  <p><strong>Address:</strong> ${customer.address}</p>
-                  <ul class="order-items">${itemsHtml}</ul>
-                  <p><strong>Rider:</strong> ${order.riderName || order.riderId || "N/A"}</p>
-                  <p><strong>Status:</strong> ✅ Completed</p>
-                `;
-                historyList.appendChild(card);
-                if (previews.delivered.length < 6) previews.delivered.push(shortLine);
-              }
-            }
-
-            previewPending.innerHTML =
-              previews.pending.join("") || "<li>No pending</li>";
-            previewDelivery.innerHTML =
-              previews.assigned.join("") || "<li>No active</li>";
-            previewHistory.innerHTML =
-              previews.delivered.join("") || "<li>No completed</li>";
-
-            document.querySelectorAll(".accept-btn").forEach(btn => {
-              btn.onclick = acceptButtonHandler;
-            });
-          })();
+    async function addRider(){
+      const name = document.getElementById("newRiderName").value.trim();
+      const email = document.getElementById("newRiderEmail").value.trim();
+      if(!name || !email) return alert("Enter rider name and email.");
+      try {
+        await db.collection("riders").add({
+          name,
+          email,
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
         });
-    } catch (err) {
-      console.error("Failed to load orders:", err);
+        document.getElementById("newRiderName").value="";
+        document.getElementById("newRiderEmail").value="";
+        loadRiders();
+        loadOrders();
+      } catch(e){console.error(e); alert("Failed to add rider.");}
     }
-  }
 
-  async function acceptButtonHandler(e) {
-    const id = e.currentTarget?.getAttribute("data-id");
-    const select = document.getElementById(`rider-${id}`);
-    if (!select) return alert("Rider select not found.");
-    const riderId = select.value;
-    const riderName = select.options[select.selectedIndex]?.text || "";
-    if (!riderId) return alert("Select a rider first.");
-
-    try {
-      const riderDoc = await db.collection("riders").doc(riderId).get();
-      if (!riderDoc.exists) return alert("Rider not found!");
-
-      const riderData = riderDoc.data();
-      await db.collection("orders").doc(id).update({
-        status: "assigned",
-        riderId,
-        riderName: riderData.name || riderData.email || "Unnamed Rider",
-        assignedAt: firebase.firestore.FieldValue.serverTimestamp(),
-      });
-
-      alert("✅ Order assigned successfully!");
-    } catch (err) {
-      console.error("Failed to assign order:", err);
-      alert("❌ Failed to assign order. See console for details.");
+    function editRider(id, oldName, oldEmail){
+      const name = prompt("Rider Name:", oldName);
+      const email = prompt("Rider Email:", oldEmail);
+      if(!name || !email) return;
+      db.collection("riders").doc(id).update({name,email})
+        .then(()=>{loadRiders(); loadOrders();})
+        .catch(console.error);
     }
-  }
 
-  function logout() {
-    if (confirm("Are you sure you want to log out?")) {
-      auth.signOut().then(() => location.replace("login.html"));
+    function deleteRider(id){
+      if(!confirm("Delete this rider?")) return;
+      db.collection("riders").doc(id).delete()
+        .then(()=>{loadRiders(); loadOrders();})
+        .catch(console.error);
     }
-  }
 
-  auth.onAuthStateChanged(user => {
-    if (user) loadOrders();
-    else location.replace("login.html");
+    async function getRiderOptions() {
+      try {
+        const snap = await db.collection("riders").get();
+        return snap.docs.map(d=>`<option value="${d.id}">${d.data().name||d.data().email||"Unnamed Rider"}</option>`).join("");
+      } catch(e){console.error(e); return "";}
+    }
+
+    /* O R D E R S */
+    async function loadOrders() {
+	  db.collection("orders").orderBy("createdAt", "desc").onSnapshot(async snapshot => {
+		const ordersList = document.getElementById("ordersList");
+		const pendingList = document.getElementById("pendingList");
+		const historyList = document.getElementById("historyList");
+		const previewPending = document.getElementById("previewPending");
+		const previewDelivery = document.getElementById("previewDelivery");
+		const previewHistory = document.getElementById("previewHistory");
+
+		ordersList.innerHTML = pendingList.innerHTML = historyList.innerHTML =
+		  previewPending.innerHTML = previewDelivery.innerHTML = previewHistory.innerHTML = "";
+
+		const riderOptions = await getRiderOptions();
+		const previews = { pending: [], assigned: [], delivered: [] };
+
+		if (snapshot.empty) {
+		  pendingList.innerHTML = "<p>No pending orders.</p>";
+		  ordersList.innerHTML = "<p>No active orders.</p>";
+		  historyList.innerHTML = "<p>No completed orders.</p>";
+		  previewPending.innerHTML = "<li>No pending</li>";
+		  previewDelivery.innerHTML = "<li>No active</li>";
+		  previewHistory.innerHTML = "<li>No completed</li>";
+		  return;
+		}
+
+		for (const doc of snapshot.docs) {
+		  const order = doc.data() || {};
+		  const id = doc.id;
+		  const createdAt = formatDate(order.createdAt);
+
+		  // Fetch customer info
+		  let customer = {
+			name: order.customerName || "Unnamed",
+			contact: order.contact || "N/A",
+			address: order.address || "N/A"
+		  };
+
+		  if (order.userId) {
+			try {
+			  const userSnap = await db.collection("users").doc(order.userId).get();
+			  if (userSnap.exists) {
+				const u = userSnap.data();
+				customer.name = u.name || customer.name;
+				customer.contact = u.contact || customer.contact;
+				customer.address = u.address || customer.address;
+			  }
+			} catch (e) {
+			  console.warn("Failed to fetch user:", e);
+			}
+		  }
+
+		  const itemsArray = Array.isArray(order.items) ? order.items : [];
+		  const itemsHtml = itemsArray.length ?
+			itemsArray.map(i => `<li>${i.name || "Item"} (${i.quantity || 1}) - ₱${i.price || 0}</li>`).join("") :
+			"<li>No items</li>";
+
+		  const firstItem = itemsArray[0]?.name || "No items";
+		  const shortLine = `<li><strong>${id.slice(0, 6)}</strong> — ${firstItem} <small>• ${createdAt}</small></li>`;
+
+		  // PENDING ORDERS
+		  if (order.status === "pending") {
+			const card = document.createElement("div");
+			card.className = "order-card clickable";
+			card.innerHTML = `
+			  <p><strong>Order ID:</strong> ${id}</p>
+			  <p><strong>Customer:</strong> ${customer.name}</p>
+			  <p><strong>Contact:</strong> ${customer.contact}</p>
+			  <p><strong>Address:</strong> ${customer.address}</p>
+			  <ul class="order-items">${itemsHtml}</ul>
+			  <label>Assign Rider:</label>
+			  <select id="rider-${id}"><option value="">-- Select Rider --</option>${riderOptions}</select>
+			  <button class="accept-btn" data-id="${id}">Accept & Assign</button>
+			`;
+			pendingList.appendChild(card);
+			if (previews.pending.length < 6) previews.pending.push(shortLine);
+		  }
+
+		  // ASSIGNED ORDERS
+		  if (order.status === "assigned") {
+			const card = document.createElement("div");
+			card.className = "order-card clickable";
+			card.innerHTML = `
+			  <p><strong>Order ID:</strong> ${id}</p>
+			  <p><strong>Customer:</strong> ${customer.name}</p>
+			  <p><strong>Contact:</strong> ${customer.contact}</p>
+			  <p><strong>Address:</strong> ${customer.address}</p>
+			  <ul class="order-items">${itemsHtml}</ul>
+			  <p><strong>Rider:</strong> ${order.riderName || order.riderId || "N/A"}</p>
+			  <p><strong>Status:</strong> ${order.status}</p>
+			`;
+			ordersList.appendChild(card);
+			if (previews.assigned.length < 6) previews.assigned.push(shortLine);
+		  }
+
+		  // DELIVERED ORDERS
+		  if (order.status === "delivered") {
+			const card = document.createElement("div");
+			card.className = "order-card clickable";
+			card.innerHTML = `
+			  <p><strong>Order ID:</strong> ${id}</p>
+			  <p><strong>Customer:</strong> ${customer.name}</p>
+			  <p><strong>Contact:</strong> ${customer.contact}</p>
+			  <p><strong>Address:</strong> ${customer.address}</p>
+			  <ul class="order-items">${itemsHtml}</ul>
+			  <p><strong>Rider:</strong> ${order.riderName || order.riderId || "N/A"}</p>
+			  <p><strong>Status:</strong> ✅ Completed</p>
+			`;
+			historyList.appendChild(card);
+			if (previews.delivered.length < 6) previews.delivered.push(shortLine);
+		  }
+		}
+
+		previewPending.innerHTML = previews.pending.join("") || "<li>No pending</li>";
+		previewDelivery.innerHTML = previews.assigned.join("") || "<li>No active</li>";
+		previewHistory.innerHTML = previews.delivered.join("") || "<li>No completed</li>";
+
+		// Attach accept & assign buttons
+		document.querySelectorAll(".accept-btn").forEach(btn => {
+		  btn.addEventListener("click", async () => {
+			const orderId = btn.dataset.id;
+			const select = document.getElementById(`rider-${orderId}`);
+			if (!select.value) return alert("Select a rider first!");
+			try {
+			  const riderSnap = await db.collection("riders").doc(select.value).get();
+			  const riderName = riderSnap.exists ? riderSnap.data().name || "Unnamed" : "Unknown";
+			  await db.collection("orders").doc(orderId).update({
+				status: "assigned",
+				riderId: select.value,
+				riderName
+			  });
+			  alert("Order assigned!");
+			} catch (e) {
+			  console.error(e);
+			  alert("Failed to assign rider.");
+			}
+		  });
+		});
+	  });
+	}
+
+
+    loadOrders();
+    loadRiders();
+
+    /* MENU */
+    const restaurantList = document.getElementById("restaurantList");
+
+    async function loadRestaurants(){
+      restaurantList.innerHTML="Loading...";
+      try{
+        const snapshot = await db.collection("restaurants").orderBy("createdAt","asc").get();
+        if(snapshot.empty){restaurantList.innerHTML="<p>No restaurants yet.</p>"; return;}
+        restaurantList.innerHTML="";
+        snapshot.docs.forEach(doc=>{
+          const r = doc.data();
+          const card = document.createElement("div");
+          card.className="card";
+
+          const productsContainer = document.createElement("div");
+          productsContainer.style.display="none";
+          productsContainer.style.marginTop="15px";
+          productsContainer.style.textAlign="left";
+
+          card.innerHTML = `
+            <h3>${r.name}</h3>
+            <div style="margin-top:auto; display:flex; gap:6px; justify-content:center; flex-wrap:wrap;">
+              <button onclick="editRestaurant('${doc.id}','${r.name}')">Edit</button>
+              <button onclick="deleteRestaurant('${doc.id}')">Delete</button>
+            </div>
+          `;
+          card.appendChild(productsContainer);
+
+          card.addEventListener("click", async ()=>{ 
+            if(productsContainer.style.display==="none"){
+              await loadProductsInline(doc.id, productsContainer);
+              productsContainer.style.display="block";
+            } else productsContainer.style.display="none";
+          });
+
+          restaurantList.appendChild(card);
+        });
+      } catch(e){console.error(e); restaurantList.innerHTML="<p>Error loading restaurants.</p>";}
+    }
+
+  async function loadProductsInline(restaurantId, container){
+  container.innerHTML="";
+
+  const addDiv = document.createElement("div");
+  addDiv.style.display="flex";
+  addDiv.style.gap="5px";
+  addDiv.style.marginBottom="10px";
+
+  const inputName = document.createElement("input");
+  inputName.placeholder="Product Name";
+  inputName.addEventListener("click", e => e.stopPropagation());
+
+  const inputPrice = document.createElement("input");
+  inputPrice.type="number";
+  inputPrice.placeholder="Price";
+  inputPrice.addEventListener("click", e => e.stopPropagation());
+
+  const addBtn = document.createElement("button");
+  addBtn.textContent="Add Product";
+  addBtn.addEventListener("click", e => {
+    e.stopPropagation();  // ⛔ Prevents card from closing
+    addProduct();
   });
 
-  if (performance.getEntriesByType("navigation")[0]?.type === "back_forward") {
-    location.reload();
-  }
-</script>
+  addDiv.append(inputName,inputPrice,addBtn);
+  container.appendChild(addDiv);
 
+  const ul = document.createElement("ul");
+  ul.style.listStyle="none";
+  ul.style.paddingLeft="0";
+  container.appendChild(ul);
+
+  async function refreshProducts(){
+    ul.innerHTML="Loading...";
+    const snap = await db.collection("restaurants").doc(restaurantId)
+      .collection("products")
+      .orderBy("createdAt","asc")
+      .get();
+
+    if(snap.empty){
+      ul.innerHTML="<li>No products yet.</li>";
+      return;
+    }
+
+    ul.innerHTML="";
+    snap.docs.forEach(doc=>{
+      const p = doc.data();
+
+      const li = document.createElement("li");
+      li.style.display="flex"; 
+      li.style.justifyContent="space-between"; 
+      li.style.padding="4px 0";
+
+      const editBtn = document.createElement("button");
+      editBtn.textContent = "Edit";
+      editBtn.addEventListener("click", e => {
+        e.stopPropagation();  // ⛔ prevent closing
+        editProductInline(restaurantId, doc.id, p.name, p.price);
+      });
+
+      const deleteBtn = document.createElement("button");
+      deleteBtn.textContent = "Delete";
+      deleteBtn.addEventListener("click", e => {
+        e.stopPropagation();  // ⛔ prevent closing
+        deleteProductInline(restaurantId, doc.id);
+      });
+
+      const btnDiv = document.createElement("div");
+      btnDiv.append(editBtn, deleteBtn);
+
+      li.innerHTML = `<span>${p.name} - ₱${p.price}</span>`;
+      li.appendChild(btnDiv);
+
+      // Prevent toggle when clicking inside product row
+      li.addEventListener("click", e => e.stopPropagation());
+
+      ul.appendChild(li);
+    });
+  }
+
+  async function addProduct(){
+    const name = inputName.value.trim();
+    const price = parseFloat(inputPrice.value);
+
+    if(!name || isNaN(price)){
+      alert("Enter valid name and price.");
+      return;
+    }
+
+    await db.collection("restaurants").doc(restaurantId)
+      .collection("products")
+      .add({	
+        name,
+        price,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+
+    inputName.value="";
+    inputPrice.value="";
+    refreshProducts();
+  }
+
+  await refreshProducts();
+}
+
+
+    async function editProductInline(restaurantId, productId, oldName, oldPrice){
+      const name = prompt("Product Name:", oldName);
+      const price = parseFloat(prompt("Price:", oldPrice));
+      if(!name || isNaN(price)) return;
+      await db.collection("restaurants").doc(restaurantId).collection("products").doc(productId).update({name, price});
+      loadRestaurants();
+    }
+
+    async function deleteProductInline(restaurantId, productId){
+      if(!confirm("Delete this product?")) return;
+      await db.collection("restaurants").doc(restaurantId).collection("products").doc(productId).delete();
+      loadRestaurants();
+    }
+
+    async function addRestaurant(){
+      const name=document.getElementById("newRestaurantName").value.trim();
+      if(!name) return alert("Enter a restaurant name.");
+      await db.collection("restaurants").add({
+        name, createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+      document.getElementById("newRestaurantName").value="";
+      loadRestaurants();
+    }
+
+    function editRestaurant(id, oldName){
+      const newName = prompt("Edit Restaurant Name:", oldName);
+      if(!newName) return;
+      db.collection("restaurants").doc(id).update({name:newName}).then(loadRestaurants);
+    }
+
+    function deleteRestaurant(id){
+      if(!confirm("Delete this restaurant?")) return;
+      db.collection("restaurants").doc(id).delete().then(loadRestaurants);
+    }
+
+    loadRestaurants();
+  </script>
 </body>
 </html>
